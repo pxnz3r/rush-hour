@@ -1,0 +1,141 @@
+========================================================================
+T1: Last item race (50 customers, 1 unit)
+========================================================================
+Python: 3.14.10 free-threading build (main, Nov 24 2026, 17:00:37) [MSC v.1944 64 bit (AMD64)]
+GIL: disabled (free-threaded build)
+Settings: reservation_workers=4, payment_workers=8, packing_workers=6, packing_stations=3, payment_timeout=0.3, payment_ok_chance=0.75, payment_fail_chance=0.15, payment_normal_time=(0.005, 0.02), payment_slow_time=(0.2, 0.6), prep_steps=5, prep_step_time=(0.002, 0.006), poll_interval=0.02, shutdown_grace=3.0, stall_after=2.0, intake_queue_size=1000, seed=42
+
+Event log (107 events)
+------------------------------------------------------------------------
+[   1.299s] customer-49  #1     received             {'milk': 1}
+[   1.299s] reserver-4   #1     reserved             RECEIVED -> RESERVED
+[   1.300s] customer-00  #2     received             {'milk': 1}
+[   1.301s] customer-05  #3     received             {'milk': 1}
+[   1.301s] customer-03  #4     received             {'milk': 1}
+[   1.301s] reserver-3   #2     rejected             RECEIVED -> REJECTED (not enough stock)
+[   1.301s] reserver-3   #3     rejected             RECEIVED -> REJECTED (not enough stock)
+[   1.301s] reserver-3   #4     rejected             RECEIVED -> REJECTED (not enough stock)
+[   1.302s] customer-07  #5     received             {'milk': 1}
+[   1.302s] customer-06  #6     received             {'milk': 1}
+[   1.302s] customer-08  #7     received             {'milk': 1}
+[   1.302s] customer-13  #8     received             {'milk': 1}
+[   1.302s] customer-14  #9     received             {'milk': 1}
+[   1.302s] customer-15  #10    received             {'milk': 1}
+[   1.302s] customer-10  #11    received             {'milk': 1}
+[   1.303s] customer-11  #12    received             {'milk': 1}
+[   1.303s] customer-16  #13    received             {'milk': 1}
+[   1.303s] customer-17  #14    received             {'milk': 1}
+[   1.303s] customer-27  #15    received             {'milk': 1}
+[   1.303s] customer-31  #16    received             {'milk': 1}
+[   1.304s] customer-41  #17    received             {'milk': 1}
+[   1.304s] customer-42  #18    received             {'milk': 1}
+[   1.304s] customer-18  #19    received             {'milk': 1}
+[   1.304s] customer-20  #20    received             {'milk': 1}
+[   1.305s] customer-22  #21    received             {'milk': 1}
+[   1.306s] customer-21  #22    received             {'milk': 1}
+[   1.306s] customer-23  #23    received             {'milk': 1}
+[   1.307s] customer-24  #24    received             {'milk': 1}
+[   1.307s] customer-25  #25    received             {'milk': 1}
+[   1.308s] customer-26  #26    received             {'milk': 1}
+[   1.308s] customer-28  #27    received             {'milk': 1}
+[   1.309s] customer-29  #28    received             {'milk': 1}
+[   1.309s] customer-32  #29    received             {'milk': 1}
+[   1.309s] payer-3      #1     paid                 RESERVED -> PAID
+[   1.310s] customer-35  #30    received             {'milk': 1}
+[   1.310s] customer-34  #31    received             {'milk': 1}
+[   1.310s] reserver-4   #5     rejected             RECEIVED -> REJECTED (not enough stock)
+[   1.310s] reserver-4   #6     rejected             RECEIVED -> REJECTED (not enough stock)
+[   1.310s] reserver-4   #7     rejected             RECEIVED -> REJECTED (not enough stock)
+[   1.310s] reserver-4   #8     rejected             RECEIVED -> REJECTED (not enough stock)
+[   1.310s] reserver-4   #9     rejected             RECEIVED -> REJECTED (not enough stock)
+[   1.310s] reserver-4   #10    rejected             RECEIVED -> REJECTED (not enough stock)
+[   1.311s] reserver-4   #11    rejected             RECEIVED -> REJECTED (not enough stock)
+[   1.311s] reserver-4   #12    rejected             RECEIVED -> REJECTED (not enough stock)
+[   1.311s] reserver-4   #13    rejected             RECEIVED -> REJECTED (not enough stock)
+[   1.311s] reserver-4   #14    rejected             RECEIVED -> REJECTED (not enough stock)
+[   1.311s] reserver-4   #15    rejected             RECEIVED -> REJECTED (not enough stock)
+[   1.311s] reserver-4   #16    rejected             RECEIVED -> REJECTED (not enough stock)
+[   1.311s] reserver-4   #17    rejected             RECEIVED -> REJECTED (not enough stock)
+[   1.311s] reserver-4   #18    rejected             RECEIVED -> REJECTED (not enough stock)
+[   1.311s] reserver-4   #19    rejected             RECEIVED -> REJECTED (not enough stock)
+[   1.311s] reserver-4   #20    rejected             RECEIVED -> REJECTED (not enough stock)
+[   1.311s] reserver-4   #21    rejected             RECEIVED -> REJECTED (not enough stock)
+[   1.311s] reserver-4   #22    rejected             RECEIVED -> REJECTED (not enough stock)
+[   1.311s] reserver-4   #23    rejected             RECEIVED -> REJECTED (not enough stock)
+[   1.311s] reserver-4   #24    rejected             RECEIVED -> REJECTED (not enough stock)
+[   1.311s] reserver-4   #25    rejected             RECEIVED -> REJECTED (not enough stock)
+[   1.311s] reserver-4   #26    rejected             RECEIVED -> REJECTED (not enough stock)
+[   1.311s] reserver-4   #27    rejected             RECEIVED -> REJECTED (not enough stock)
+[   1.311s] reserver-4   #28    rejected             RECEIVED -> REJECTED (not enough stock)
+[   1.311s] reserver-4   #29    rejected             RECEIVED -> REJECTED (not enough stock)
+[   1.311s] reserver-4   #30    rejected             RECEIVED -> REJECTED (not enough stock)
+[   1.311s] reserver-4   #31    rejected             RECEIVED -> REJECTED (not enough stock)
+[   1.311s] customer-01  #32    received             {'milk': 1}
+[   1.311s] customer-02  #33    received             {'milk': 1}
+[   1.312s] customer-04  #34    received             {'milk': 1}
+[   1.312s] customer-09  #35    received             {'milk': 1}
+[   1.312s] customer-12  #36    received             {'milk': 1}
+[   1.312s] customer-44  #37    received             {'milk': 1}
+[   1.312s] customer-19  #38    received             {'milk': 1}
+[   1.312s] customer-30  #39    received             {'milk': 1}
+[   1.313s] customer-33  #40    received             {'milk': 1}
+[   1.313s] customer-39  #41    received             {'milk': 1}
+[   1.313s] customer-37  #42    received             {'milk': 1}
+[   1.313s] customer-36  #43    received             {'milk': 1}
+[   1.313s] customer-38  #44    received             {'milk': 1}
+[   1.313s] customer-40  #45    received             {'milk': 1}
+[   1.313s] customer-43  #46    received             {'milk': 1}
+[   1.313s] customer-45  #47    received             {'milk': 1}
+[   1.314s] customer-46  #48    received             {'milk': 1}
+[   1.314s] customer-47  #49    received             {'milk': 1}
+[   1.314s] customer-48  #50    received             {'milk': 1}
+[   1.314s] reserver-1   #32    rejected             RECEIVED -> REJECTED (not enough stock)
+[   1.315s] reserver-3   #33    rejected             RECEIVED -> REJECTED (not enough stock)
+[   1.315s] reserver-3   #35    rejected             RECEIVED -> REJECTED (not enough stock)
+[   1.315s] reserver-3   #36    rejected             RECEIVED -> REJECTED (not enough stock)
+[   1.315s] reserver-3   #37    rejected             RECEIVED -> REJECTED (not enough stock)
+[   1.315s] reserver-3   #38    rejected             RECEIVED -> REJECTED (not enough stock)
+[   1.315s] reserver-3   #39    rejected             RECEIVED -> REJECTED (not enough stock)
+[   1.315s] reserver-3   #41    rejected             RECEIVED -> REJECTED (not enough stock)
+[   1.315s] reserver-3   #42    rejected             RECEIVED -> REJECTED (not enough stock)
+[   1.315s] reserver-3   #43    rejected             RECEIVED -> REJECTED (not enough stock)
+[   1.315s] reserver-3   #44    rejected             RECEIVED -> REJECTED (not enough stock)
+[   1.315s] reserver-3   #45    rejected             RECEIVED -> REJECTED (not enough stock)
+[   1.315s] reserver-3   #46    rejected             RECEIVED -> REJECTED (not enough stock)
+[   1.315s] reserver-3   #47    rejected             RECEIVED -> REJECTED (not enough stock)
+[   1.315s] reserver-3   #48    rejected             RECEIVED -> REJECTED (not enough stock)
+[   1.315s] packer-6     #1     station_taken        packer-6
+[   1.315s] packer-6     #1     preparing            PAID -> PREPARING
+[   1.316s] reserver-2   #50    rejected             RECEIVED -> REJECTED (not enough stock)
+[   1.316s] reserver-2   #40    rejected             RECEIVED -> REJECTED (not enough stock)
+[   1.316s] reserver-4   #34    rejected             RECEIVED -> REJECTED (not enough stock)
+[   1.316s] reserver-3   #49    rejected             RECEIVED -> REJECTED (not enough stock)
+[   1.342s] packer-6     #1     dispatched           PREPARING -> DISPATCHED
+[   1.343s] packer-6     #1     station_freed        packer-6
+[   1.345s] MainThread   -      shutdown_started     
+[   1.377s] MainThread   -      shutdown_finished    threads still running: 0
+
+Checks
+------------------------------------------------------------------------
+PASS  all 50 customer threads finished
+PASS  50 orders were created (unique ids)
+PASS  exactly one order ever had RESERVED in its history
+PASS  49 orders ended REJECTED
+PASS  lowest_available never went below 0
+PASS  the one unit was sold (dispatched == 1)
+PASS  every worker thread stopped (still_running is empty)
+PASS  I1: stock never went below zero
+PASS  I2: initial + restocked == available + reserved + dispatched
+PASS  I3: nothing reserved, every order final
+PASS  I4: every order followed the state machine
+PASS  I5: every release happened exactly once
+PASS  I6: max PREPARING at once = 1 (limit 3)
+PASS  I7: watchdog stalls = 0
+
+Metrics
+------------------------------------------------------------------------
+orders = 50
+ever_reserved = 1
+rejected = 49
+
+VERDICT: PASS

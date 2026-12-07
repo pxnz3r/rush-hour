@@ -1,0 +1,39 @@
+========================================================================
+T3: Payment failure releases stock
+========================================================================
+Python: 3.14.10 free-threading build (main, Nov 24 2026, 17:00:37) [MSC v.1944 64 bit (AMD64)]
+GIL: disabled (free-threaded build)
+Settings: reservation_workers=4, payment_workers=8, packing_workers=6, packing_stations=3, payment_timeout=0.3, payment_ok_chance=0.75, payment_fail_chance=0.15, payment_normal_time=(0.005, 0.02), payment_slow_time=(0.2, 0.6), prep_steps=5, prep_step_time=(0.002, 0.006), poll_interval=0.02, shutdown_grace=3.0, stall_after=2.0, intake_queue_size=1000, seed=42
+
+Event log (6 events)
+------------------------------------------------------------------------
+[   0.016s] MainThread   #1     received             {'milk': 2}
+[   0.016s] reserver-1   #1     reserved             RECEIVED -> RESERVED
+[   0.037s] payer-1      #1     payment_failed       RESERVED -> PAYMENT_FAILED (card declined)
+[   0.037s] payer-1      #1     stock_released       release number 1
+[   0.037s] MainThread   -      shutdown_started     
+[   0.080s] MainThread   -      shutdown_finished    threads still running: 0
+
+Checks
+------------------------------------------------------------------------
+PASS  the order was accepted for processing
+PASS  the order ended PAYMENT_FAILED
+PASS  milk available is back to 5
+PASS  milk reserved is back to 0
+PASS  exactly one stock_released event
+PASS  release count for the order is 1
+PASS  every worker thread stopped (still_running is empty)
+PASS  I1: stock never went below zero
+PASS  I2: initial + restocked == available + reserved + dispatched
+PASS  I3: nothing reserved, every order final
+PASS  I4: every order followed the state machine
+PASS  I5: every release happened exactly once
+PASS  I6: max PREPARING at once = 0 (limit 3)
+PASS  I7: watchdog stalls = 0
+
+Metrics
+------------------------------------------------------------------------
+milk_available = 5
+release_events = 1
+
+VERDICT: PASS

@@ -1,0 +1,41 @@
+========================================================================
+T5: Cancel during payment, then late payment success
+========================================================================
+Python: 3.14.10 free-threading build (main, Nov 24 2026, 17:00:37) [MSC v.1944 64 bit (AMD64)]
+GIL: disabled (free-threaded build)
+Settings: reservation_workers=4, payment_workers=8, packing_workers=6, packing_stations=3, payment_timeout=2.0, payment_ok_chance=0.75, payment_fail_chance=0.15, payment_normal_time=(0.005, 0.02), payment_slow_time=(0.2, 0.6), prep_steps=5, prep_step_time=(0.002, 0.006), poll_interval=0.02, shutdown_grace=3.0, stall_after=2.0, intake_queue_size=1000, seed=42
+
+Event log (7 events)
+------------------------------------------------------------------------
+[   3.444s] MainThread   #1     received             {'milk': 1}
+[   3.445s] reserver-1   #1     reserved             RECEIVED -> RESERVED
+[   3.545s] MainThread   #1     cancelled            RESERVED -> CANCELLED (cancelled by customer)
+[   3.545s] MainThread   #1     stock_released       release number 1
+[   3.545s] MainThread   -      shutdown_started     
+[   3.848s] payer-5      #1     late_payment_ignored bank said ok, but order is CANCELLED
+[   3.848s] MainThread   -      shutdown_finished    threads still running: 0
+
+Checks
+------------------------------------------------------------------------
+PASS  the order reached RESERVED before the cancel
+PASS  cancel returned CANCELLED
+PASS  final state is CANCELLED
+PASS  PAID never appears in the order's history
+PASS  a late_payment_ignored event was logged
+PASS  stock was released exactly once
+PASS  milk available is back to 5
+PASS  every worker thread stopped (still_running is empty)
+PASS  I1: stock never went below zero
+PASS  I2: initial + restocked == available + reserved + dispatched
+PASS  I3: nothing reserved, every order final
+PASS  I4: every order followed the state machine
+PASS  I5: every release happened exactly once
+PASS  I6: max PREPARING at once = 0 (limit 3)
+PASS  I7: watchdog stalls = 0
+
+Metrics
+------------------------------------------------------------------------
+release_count = 1
+milk_available = 5
+
+VERDICT: PASS

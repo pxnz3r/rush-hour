@@ -1,0 +1,178 @@
+========================================================================
+T4: Payment timeout (slow payment 6 s, timeout 1 s)
+========================================================================
+Python: 3.14.10 free-threading build (main, Nov 24 2026, 17:00:37) [MSC v.1944 64 bit (AMD64)]
+GIL: disabled (free-threaded build)
+Settings: reservation_workers=4, payment_workers=8, packing_workers=6, packing_stations=3, payment_timeout=1.0, payment_ok_chance=0.75, payment_fail_chance=0.15, payment_normal_time=(0.005, 0.02), payment_slow_time=(0.2, 0.6), prep_steps=5, prep_step_time=(0.002, 0.006), poll_interval=0.02, shutdown_grace=3.0, stall_after=2.0, intake_queue_size=1000, seed=42
+
+Event log (146 events)
+------------------------------------------------------------------------
+[   0.181s] MainThread   #1     received             {'milk': 1}
+[   0.181s] MainThread   #2     received             {'eggs': 1}
+[   0.181s] MainThread   #3     received             {'milk': 1, 'coffee': 1, 'bread': 1}
+[   0.181s] MainThread   #4     received             {'eggs': 1, 'milk': 1}
+[   0.181s] MainThread   #5     received             {'golden_mango': 1, 'chocolate': 2, 'bread': 1}
+[   0.181s] MainThread   #6     received             {'eggs': 2}
+[   0.181s] MainThread   #7     received             {'chocolate': 2}
+[   0.181s] MainThread   #8     received             {'golden_mango': 2, 'avocado': 2}
+[   0.181s] MainThread   #9     received             {'coffee': 2, 'bread': 2, 'milk': 1}
+[   0.181s] MainThread   #10    received             {'eggs': 2, 'avocado': 1, 'chocolate': 2}
+[   0.182s] MainThread   #11    received             {'eggs': 2, 'coffee': 1}
+[   0.182s] MainThread   #12    received             {'eggs': 2}
+[   0.182s] MainThread   #13    received             {'bread': 1}
+[   0.182s] MainThread   #14    received             {'eggs': 2, 'rice': 2}
+[   0.182s] MainThread   #15    received             {'coffee': 1}
+[   0.182s] MainThread   #16    received             {'coffee': 2, 'golden_mango': 2}
+[   0.182s] MainThread   #17    received             {'golden_mango': 2}
+[   0.182s] MainThread   #18    received             {'golden_mango': 1, 'rice': 2, 'eggs': 1}
+[   0.182s] MainThread   #19    received             {'coffee': 2}
+[   0.182s] MainThread   #20    received             {'coffee': 1, 'avocado': 2, 'chocolate': 2}
+[   0.182s] MainThread   #21    received             {'avocado': 2}
+[   0.182s] reserver-1   #2     reserved             RECEIVED -> RESERVED
+[   0.182s] reserver-1   #3     reserved             RECEIVED -> RESERVED
+[   0.182s] reserver-1   #4     reserved             RECEIVED -> RESERVED
+[   0.183s] reserver-1   #5     reserved             RECEIVED -> RESERVED
+[   0.183s] reserver-1   #6     reserved             RECEIVED -> RESERVED
+[   0.183s] reserver-1   #7     reserved             RECEIVED -> RESERVED
+[   0.183s] reserver-1   #8     reserved             RECEIVED -> RESERVED
+[   0.183s] reserver-1   #9     reserved             RECEIVED -> RESERVED
+[   0.183s] reserver-1   #10    reserved             RECEIVED -> RESERVED
+[   0.183s] reserver-1   #11    reserved             RECEIVED -> RESERVED
+[   0.183s] reserver-1   #12    reserved             RECEIVED -> RESERVED
+[   0.183s] reserver-1   #13    reserved             RECEIVED -> RESERVED
+[   0.183s] reserver-1   #14    reserved             RECEIVED -> RESERVED
+[   0.183s] reserver-1   #15    reserved             RECEIVED -> RESERVED
+[   0.183s] reserver-1   #16    reserved             RECEIVED -> RESERVED
+[   0.183s] reserver-1   #17    reserved             RECEIVED -> RESERVED
+[   0.183s] reserver-1   #18    reserved             RECEIVED -> RESERVED
+[   0.183s] reserver-1   #19    reserved             RECEIVED -> RESERVED
+[   0.183s] reserver-1   #20    reserved             RECEIVED -> RESERVED
+[   0.183s] reserver-1   #21    reserved             RECEIVED -> RESERVED
+[   0.184s] reserver-2   #1     reserved             RECEIVED -> RESERVED
+[   0.269s] payer-3      #8     paid                 RESERVED -> PAID
+[   0.269s] payer-2      #7     paid                 RESERVED -> PAID
+[   0.272s] payer-4      #3     paid                 RESERVED -> PAID
+[   0.272s] payer-8      #6     paid                 RESERVED -> PAID
+[   0.272s] payer-6      #2     paid                 RESERVED -> PAID
+[   0.272s] payer-1      #5     paid                 RESERVED -> PAID
+[   0.272s] payer-5      #4     paid                 RESERVED -> PAID
+[   0.273s] payer-7      #9     paid                 RESERVED -> PAID
+[   0.276s] packer-6     #8     station_taken        packer-6
+[   0.276s] packer-6     #8     preparing            PAID -> PREPARING
+[   0.276s] packer-5     #7     station_taken        packer-5
+[   0.277s] packer-5     #7     preparing            PAID -> PREPARING
+[   0.277s] packer-4     #3     station_taken        packer-4
+[   0.277s] packer-4     #3     preparing            PAID -> PREPARING
+[   0.375s] payer-3      #10    paid                 RESERVED -> PAID
+[   0.385s] payer-4      #12    paid                 RESERVED -> PAID
+[   0.386s] payer-2      #11    paid                 RESERVED -> PAID
+[   0.386s] payer-5      #16    paid                 RESERVED -> PAID
+[   0.386s] payer-1      #15    paid                 RESERVED -> PAID
+[   0.386s] payer-6      #14    paid                 RESERVED -> PAID
+[   0.386s] payer-8      #13    paid                 RESERVED -> PAID
+[   0.386s] payer-7      #17    paid                 RESERVED -> PAID
+[   0.442s] payer-3      #18    paid                 RESERVED -> PAID
+[   0.443s] payer-5      #21    paid                 RESERVED -> PAID
+[   0.443s] payer-2      #20    paid                 RESERVED -> PAID
+[   0.444s] payer-4      #19    paid                 RESERVED -> PAID
+[   0.533s] packer-6     #8     dispatched           PREPARING -> DISPATCHED
+[   0.533s] packer-6     #8     station_freed        packer-6
+[   0.533s] packer-6     #4     station_taken        packer-6
+[   0.533s] packer-6     #4     preparing            PAID -> PREPARING
+[   0.596s] packer-6     #4     dispatched           PREPARING -> DISPATCHED
+[   0.596s] packer-6     #4     station_freed        packer-6
+[   0.596s] packer-6     #9     station_taken        packer-6
+[   0.596s] packer-6     #9     preparing            PAID -> PREPARING
+[   0.611s] packer-5     #7     dispatched           PREPARING -> DISPATCHED
+[   0.611s] packer-5     #7     station_freed        packer-5
+[   0.611s] packer-5     #10    station_taken        packer-5
+[   0.611s] packer-5     #10    preparing            PAID -> PREPARING
+[   0.611s] packer-4     #3     dispatched           PREPARING -> DISPATCHED
+[   0.611s] packer-4     #3     station_freed        packer-4
+[   0.611s] packer-4     #12    station_taken        packer-4
+[   0.611s] packer-4     #12    preparing            PAID -> PREPARING
+[   0.622s] packer-6     #9     dispatched           PREPARING -> DISPATCHED
+[   0.622s] packer-6     #9     station_freed        packer-6
+[   0.622s] packer-6     #11    station_taken        packer-6
+[   0.622s] packer-6     #11    preparing            PAID -> PREPARING
+[   0.635s] packer-4     #12    dispatched           PREPARING -> DISPATCHED
+[   0.635s] packer-4     #12    station_freed        packer-4
+[   0.635s] packer-4     #16    station_taken        packer-4
+[   0.635s] packer-4     #16    preparing            PAID -> PREPARING
+[   0.637s] packer-5     #10    dispatched           PREPARING -> DISPATCHED
+[   0.637s] packer-5     #10    station_freed        packer-5
+[   0.637s] packer-5     #15    station_taken        packer-5
+[   0.637s] packer-5     #15    preparing            PAID -> PREPARING
+[   0.646s] packer-6     #11    dispatched           PREPARING -> DISPATCHED
+[   0.646s] packer-6     #11    station_freed        packer-6
+[   0.646s] packer-1     #5     station_taken        packer-1
+[   0.646s] packer-1     #5     preparing            PAID -> PREPARING
+[   0.668s] packer-4     #16    dispatched           PREPARING -> DISPATCHED
+[   0.668s] packer-4     #16    station_freed        packer-4
+[   0.668s] packer-4     #13    station_taken        packer-4
+[   0.668s] packer-4     #13    preparing            PAID -> PREPARING
+[   0.673s] packer-1     #5     dispatched           PREPARING -> DISPATCHED
+[   0.673s] packer-1     #5     station_freed        packer-1
+[   0.673s] packer-2     #2     station_taken        packer-2
+[   0.673s] packer-2     #2     preparing            PAID -> PREPARING
+[   0.674s] packer-5     #15    dispatched           PREPARING -> DISPATCHED
+[   0.674s] packer-5     #15    station_freed        packer-5
+[   0.674s] packer-6     #14    station_taken        packer-6
+[   0.674s] packer-6     #14    preparing            PAID -> PREPARING
+[   0.690s] packer-4     #13    dispatched           PREPARING -> DISPATCHED
+[   0.690s] packer-4     #13    station_freed        packer-4
+[   0.690s] packer-1     #17    station_taken        packer-1
+[   0.690s] packer-1     #17    preparing            PAID -> PREPARING
+[   0.695s] packer-2     #2     dispatched           PREPARING -> DISPATCHED
+[   0.695s] packer-2     #2     station_freed        packer-2
+[   0.695s] packer-5     #18    station_taken        packer-5
+[   0.695s] packer-5     #18    preparing            PAID -> PREPARING
+[   0.696s] packer-6     #14    dispatched           PREPARING -> DISPATCHED
+[   0.696s] packer-6     #14    station_freed        packer-6
+[   0.696s] packer-3     #6     station_taken        packer-3
+[   0.696s] packer-3     #6     preparing            PAID -> PREPARING
+[   0.710s] packer-1     #17    dispatched           PREPARING -> DISPATCHED
+[   0.710s] packer-1     #17    station_freed        packer-1
+[   0.711s] packer-4     #21    station_taken        packer-4
+[   0.711s] packer-4     #21    preparing            PAID -> PREPARING
+[   0.718s] packer-5     #18    dispatched           PREPARING -> DISPATCHED
+[   0.718s] packer-5     #18    station_freed        packer-5
+[   0.718s] packer-2     #20    station_taken        packer-2
+[   0.718s] packer-2     #20    preparing            PAID -> PREPARING
+[   0.721s] packer-3     #6     dispatched           PREPARING -> DISPATCHED
+[   0.721s] packer-3     #6     station_freed        packer-3
+[   0.721s] packer-6     #19    station_taken        packer-6
+[   0.721s] packer-6     #19    preparing            PAID -> PREPARING
+[   0.737s] packer-4     #21    dispatched           PREPARING -> DISPATCHED
+[   0.737s] packer-4     #21    station_freed        packer-4
+[   0.738s] packer-2     #20    dispatched           PREPARING -> DISPATCHED
+[   0.738s] packer-2     #20    station_freed        packer-2
+[   0.757s] packer-6     #19    dispatched           PREPARING -> DISPATCHED
+[   0.758s] packer-6     #19    station_freed        packer-6
+[   1.397s] payer-1      #1     payment_failed       RESERVED -> PAYMENT_FAILED (payment timed out)
+[   1.397s] payer-1      #1     stock_released       release number 1
+[   1.397s] MainThread   -      shutdown_started     
+[   1.818s] MainThread   -      shutdown_finished    threads still running: 0
+
+Checks
+------------------------------------------------------------------------
+PASS  the slow order ended PAYMENT_FAILED
+PASS  its reason is 'payment timed out'
+PASS  it failed after about the timeout (not after the 6 s the bank wanted)
+PASS  some normal orders were DISPATCHED before the slow one failed
+PASS  all 20 normal orders were dispatched
+PASS  every worker thread stopped (still_running is empty)
+PASS  I1: stock never went below zero
+PASS  I2: initial + restocked == available + reserved + dispatched
+PASS  I3: nothing reserved, every order final
+PASS  I4: every order followed the state machine
+PASS  I5: every release happened exactly once
+PASS  I6: max PREPARING at once = 3 (limit 3)
+PASS  I7: watchdog stalls = 0
+
+Metrics
+------------------------------------------------------------------------
+slow_order_seconds_to_fail = 1.216
+normal_dispatched_before_slow_failed = 20
+
+VERDICT: PASS

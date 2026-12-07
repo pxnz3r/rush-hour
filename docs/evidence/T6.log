@@ -1,0 +1,44 @@
+========================================================================
+T6: Cancel during preparation
+========================================================================
+Python: 3.14.10 free-threading build (main, Nov 24 2026, 17:00:37) [MSC v.1944 64 bit (AMD64)]
+GIL: disabled (free-threaded build)
+Settings: reservation_workers=4, payment_workers=8, packing_workers=6, packing_stations=3, payment_timeout=0.3, payment_ok_chance=0.75, payment_fail_chance=0.15, payment_normal_time=(0.005, 0.02), payment_slow_time=(0.2, 0.6), prep_steps=5, prep_step_time=(0.05, 0.05), poll_interval=0.02, shutdown_grace=3.0, stall_after=2.0, intake_queue_size=1000, seed=42
+
+Event log (10 events)
+------------------------------------------------------------------------
+[   0.541s] MainThread   #1     received             {'milk': 1}
+[   0.542s] reserver-4   #1     reserved             RECEIVED -> RESERVED
+[   0.554s] payer-8      #1     paid                 RESERVED -> PAID
+[   0.554s] packer-4     #1     station_taken        packer-4
+[   0.554s] packer-4     #1     preparing            PAID -> PREPARING
+[   0.635s] MainThread   #1     cancelled            PREPARING -> CANCELLED (cancelled by customer)
+[   0.635s] MainThread   #1     stock_released       release number 1
+[   0.635s] MainThread   -      shutdown_started     
+[   0.657s] packer-4     #1     station_freed        packer-4
+[   0.657s] MainThread   -      shutdown_finished    threads still running: 0
+
+Checks
+------------------------------------------------------------------------
+PASS  the order reached PREPARING before the cancel
+PASS  cancel returned CANCELLED
+PASS  final state is CANCELLED
+PASS  PREPARING appears in the order's history
+PASS  no packing station is busy at the end
+PASS  stock was released exactly once
+PASS  milk available is back to 5
+PASS  every worker thread stopped (still_running is empty)
+PASS  I1: stock never went below zero
+PASS  I2: initial + restocked == available + reserved + dispatched
+PASS  I3: nothing reserved, every order final
+PASS  I4: every order followed the state machine
+PASS  I5: every release happened exactly once
+PASS  I6: max PREPARING at once = 1 (limit 3)
+PASS  I7: watchdog stalls = 0
+
+Metrics
+------------------------------------------------------------------------
+release_count = 1
+stations_busy = 0
+
+VERDICT: PASS
