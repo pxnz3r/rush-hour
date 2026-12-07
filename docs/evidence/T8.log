@@ -1,0 +1,24 @@
+========================================================================
+T8: Opposing lock order (2000 pairs each way)
+========================================================================
+Python: 3.14.10 free-threading build (main, Nov 24 2026, 17:00:37) [MSC v.1944 64 bit (AMD64)]
+GIL: disabled (free-threaded build)
+
+Event log (0 events)
+------------------------------------------------------------------------
+
+Checks
+------------------------------------------------------------------------
+PASS  all 8 threads finished within 30 s
+PASS  no reservation failed (stock is plentiful)
+PASS  X available is back to its initial value
+PASS  Y available is back to its initial value
+PASS  X and Y reserved are 0
+PASS  stock never went below zero
+
+Metrics
+------------------------------------------------------------------------
+seconds = 0.094
+threads_stuck = 0
+
+VERDICT: PASS

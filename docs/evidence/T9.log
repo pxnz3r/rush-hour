@@ -1,0 +1,345 @@
+========================================================================
+T9: Heavy demand (500 orders, 50 customers)
+========================================================================
+Python: 3.14.10 free-threading build (main, Nov 24 2026, 17:00:37) [MSC v.1944 64 bit (AMD64)]
+GIL: disabled (free-threaded build)
+Settings: reservation_workers=4, payment_workers=8, packing_workers=6, packing_stations=3, payment_timeout=0.3, payment_ok_chance=0.75, payment_fail_chance=0.15, payment_normal_time=(0.005, 0.02), payment_slow_time=(0.2, 0.6), prep_steps=5, prep_step_time=(0.004, 0.01), poll_interval=0.02, shutdown_grace=3.0, stall_after=2.0, intake_queue_size=1000, seed=42
+
+Event log (2125 events)
+------------------------------------------------------------------------
+[   0.016s] customer-00  #1     received             {'golden_mango': 1, 'chocolate': 1}
+[   0.017s] reserver-1   #1     reserved             RECEIVED -> RESERVED
+[   0.017s] customer-01  #2     received             {'coffee': 2}
+[   0.018s] reserver-2   #2     reserved             RECEIVED -> RESERVED
+[   0.018s] customer-02  #3     received             {'milk': 1}
+[   0.018s] reserver-3   #3     reserved             RECEIVED -> RESERVED
+[   0.018s] customer-03  #4     received             {'avocado': 2}
+[   0.018s] reserver-4   #4     reserved             RECEIVED -> RESERVED
+[   0.019s] customer-04  #5     received             {'milk': 2, 'avocado': 2, 'bread': 1}
+[   0.019s] customer-05  #6     received             {'avocado': 2, 'coffee': 1}
+[   0.019s] customer-05  #7     received             {'rice': 1, 'milk': 1}
+[   0.019s] customer-05  #8     received             {'coffee': 1, 'rice': 1}
+[   0.019s] reserver-1   #6     reserved             RECEIVED -> RESERVED
+[   0.019s] customer-06  #9     received             {'golden_mango': 2}
+[   0.020s] reserver-2   #5     reserved             RECEIVED -> RESERVED
+[   0.020s] customer-05  #10    received             {'bread': 1}
+[   0.020s] customer-05  #11    received             {'bread': 1}
+[   0.020s] customer-05  #12    received             {'bread': 1, 'chocolate': 2, 'avocado': 1}
+[   0.020s] customer-05  #13    received             {'bread': 1, 'rice': 2}
+[   0.020s] customer-05  #14    received             {'coffee': 2, 'avocado': 1, 'rice': 1}
+[   0.020s] customer-05  #15    received             {'milk': 2, 'avocado': 2, 'chocolate': 1}
+[   0.020s] customer-05  #16    received             {'avocado': 1, 'golden_mango': 2, 'chocolate': 1}
+[   0.020s] reserver-4   #8     reserved             RECEIVED -> RESERVED
+[   0.020s] reserver-4   #10    reserved             RECEIVED -> RESERVED
+[   0.020s] reserver-4   #11    reserved             RECEIVED -> RESERVED
+[   0.020s] reserver-4   #12    reserved             RECEIVED -> RESERVED
+[   0.020s] reserver-4   #13    reserved             RECEIVED -> RESERVED
+[   0.020s] reserver-1   #14    reserved             RECEIVED -> RESERVED
+[   0.020s] reserver-1   #15    reserved             RECEIVED -> RESERVED
+[   0.021s] reserver-1   #16    reserved             RECEIVED -> RESERVED
+[   0.021s] customer-07  #17    received             {'chocolate': 2, 'golden_mango': 2, 'avocado': 2}
+[   0.021s] customer-07  #18    received             {'golden_mango': 1}
+[   0.021s] customer-07  #19    received             {'milk': 2}
+[   0.021s] customer-07  #20    received             {'golden_mango': 1}
+[   0.021s] customer-07  #21    received             {'avocado': 1, 'chocolate': 1}
+[   0.021s] customer-07  #22    received             {'avocado': 2}
+[   0.021s] customer-07  #23    received             {'bread': 1}
+[   0.021s] customer-07  #24    received             {'chocolate': 1, 'golden_mango': 2}
+[   0.021s] customer-07  #25    received             {'milk': 1, 'coffee': 2, 'eggs': 2}
+[   0.021s] customer-07  #26    received             {'coffee': 2, 'chocolate': 1}
+[   0.021s] reserver-2   #9     reserved             RECEIVED -> RESERVED
+[   0.021s] reserver-2   #17    reserved             RECEIVED -> RESERVED
+[   0.021s] reserver-2   #18    reserved             RECEIVED -> RESERVED
+[   0.022s] reserver-2   #19    reserved             RECEIVED -> RESERVED
+[   0.022s] reserver-2   #20    reserved             RECEIVED -> RESERVED
+[   0.022s] reserver-2   #21    reserved             RECEIVED -> RESERVED
+[   0.022s] reserver-2   #22    reserved             RECEIVED -> RESERVED
+[   0.022s] reserver-2   #23    reserved             RECEIVED -> RESERVED
+[   0.022s] reserver-2   #24    reserved             RECEIVED -> RESERVED
+[   0.022s] reserver-2   #25    reserved             RECEIVED -> RESERVED
+[   0.022s] reserver-2   #26    reserved             RECEIVED -> RESERVED
+[   0.022s] reserver-3   #7     reserved             RECEIVED -> RESERVED
+[   0.022s] customer-06  #27    received             {'eggs': 1}
+[   0.022s] customer-06  #28    received             {'golden_mango': 2}
+[   0.022s] customer-06  #29    received             {'milk': 2}
+[   0.022s] customer-06  #30    received             {'golden_mango': 2, 'milk': 2}
+[   0.022s] customer-06  #31    received             {'bread': 2}
+[   0.022s] customer-06  #32    received             {'rice': 2, 'coffee': 2}
+[   0.022s] customer-06  #33    received             {'chocolate': 2, 'rice': 1}
+[   0.022s] customer-06  #34    received             {'bread': 2, 'rice': 1}
+[   0.023s] customer-06  #35    received             {'coffee': 2}
+[   0.023s] reserver-2   #27    reserved             RECEIVED -> RESERVED
+[   0.023s] reserver-2   #28    reserved             RECEIVED -> RESERVED
+[   0.023s] reserver-2   #29    reserved             RECEIVED -> RESERVED
+[   0.023s] reserver-2   #30    reserved             RECEIVED -> RESERVED
+[   0.023s] reserver-2   #31    reserved             RECEIVED -> RESERVED
+[   0.023s] reserver-3   #32    reserved             RECEIVED -> RESERVED
+[   0.023s] reserver-3   #34    reserved             RECEIVED -> RESERVED
+[   0.023s] reserver-3   #35    reserved             RECEIVED -> RESERVED
+[   0.023s] customer-08  #36    received             {'chocolate': 1, 'eggs': 2, 'bread': 1}
+[   0.023s] customer-08  #37    received             {'rice': 2, 'eggs': 1}
+[   0.023s] customer-08  #38    received             {'eggs': 2, 'bread': 2}
+[   0.023s] customer-08  #39    received             {'coffee': 1, 'bread': 2, 'chocolate': 1}
+[   0.023s] customer-08  #40    received             {'eggs': 1, 'chocolate': 1, 'avocado': 2}
+[   0.023s] customer-08  #41    received             {'golden_mango': 1}
+[   0.023s] customer-08  #42    received             {'chocolate': 1, 'coffee': 2, 'bread': 1}
+[   0.023s] customer-08  #43    received             {'avocado': 2, 'milk': 2, 'golden_mango': 2}
+[   0.023s] customer-08  #44    received             {'golden_mango': 2}
+[   0.023s] customer-08  #45    received             {'milk': 1, 'golden_mango': 1}
+[   0.023s] reserver-4   #36    reserved             RECEIVED -> RESERVED
+[   0.023s] reserver-4   #37    reserved             RECEIVED -> RESERVED
+[   0.024s] reserver-4   #38    reserved             RECEIVED -> RESERVED
+[   0.024s] reserver-4   #39    reserved             RECEIVED -> RESERVED
+[   0.024s] reserver-3   #40    reserved             RECEIVED -> RESERVED
+[   0.024s] reserver-3   #42    reserved             RECEIVED -> RESERVED
+[   0.024s] reserver-3   #44    reserved             RECEIVED -> RESERVED
+[   0.024s] reserver-3   #45    reserved             RECEIVED -> RESERVED
+[   0.024s] customer-10  #46    received             {'chocolate': 1, 'milk': 2, 'golden_mango': 2}
+[   0.024s] customer-09  #47    received             {'bread': 2}
+[   0.024s] customer-09  #48    received             {'coffee': 2, 'milk': 1}
+[   0.024s] customer-09  #49    received             {'avocado': 2, 'golden_mango': 1, 'eggs': 1}
+[   0.024s] reserver-2   #33    reserved             RECEIVED -> RESERVED
+[   0.024s] reserver-2   #46    reserved             RECEIVED -> RESERVED
+[   0.024s] reserver-2   #47    reserved             RECEIVED -> RESERVED
+[   0.024s] reserver-2   #48    reserved             RECEIVED -> RESERVED
+[   0.024s] reserver-2   #49    reserved             RECEIVED -> RESERVED
+[   0.024s] reserver-4   #41    reserved             RECEIVED -> RESERVED
+[   0.025s] reserver-1   #43    reserved             RECEIVED -> RESERVED
+[   0.025s] customer-09  #50    received             {'avocado': 1}
+[   0.025s] customer-10  #51    received             {'golden_mango': 2, 'eggs': 1}
+[   0.025s] customer-10  #52    received             {'avocado': 2}
+[   0.025s] customer-10  #53    received             {'bread': 1, 'rice': 1}
+[   0.025s] customer-10  #54    received             {'bread': 2, 'chocolate': 2}
+[   0.025s] customer-09  #55    received             {'golden_mango': 1, 'chocolate': 2, 'rice': 2}
+[   0.025s] customer-09  #56    received             {'avocado': 2, 'rice': 1}
+[   0.025s] customer-09  #57    received             {'rice': 1, 'golden_mango': 2}
+[   0.025s] customer-09  #58    received             {'chocolate': 1}
+[   0.025s] reserver-4   #52    reserved             RECEIVED -> RESERVED
+[   0.025s] reserver-4   #53    reserved             RECEIVED -> RESERVED
+[   0.025s] reserver-4   #54    reserved             RECEIVED -> RESERVED
+[   0.025s] reserver-4   #55    reserved             RECEIVED -> RESERVED
+[   0.025s] reserver-4   #56    reserved             RECEIVED -> RESERVED
+[   0.025s] reserver-4   #57    reserved             RECEIVED -> RESERVED
+[   0.025s] reserver-2   #51    reserved             RECEIVED -> RESERVED
+[   0.025s] reserver-1   #50    reserved             RECEIVED -> RESERVED
+[   0.025s] reserver-3   #58    reserved             RECEIVED -> RESERVED
+[   0.025s] customer-09  #59    received             {'milk': 1, 'rice': 2, 'eggs': 1}
+[   0.026s] customer-11  #60    received             {'milk': 1, 'bread': 1, 'avocado': 2}
+[   0.026s] customer-10  #61    received             {'avocado': 1}
+[   0.026s] customer-12  #62    received             {'rice': 1}
+[   0.026s] reserver-4   #59    reserved             RECEIVED -> RESERVED
+[   0.026s] reserver-4   #60    reserved             RECEIVED -> RESERVED
+[   0.026s] reserver-4   #61    reserved             RECEIVED -> RESERVED
+[   0.026s] reserver-4   #62    reserved             RECEIVED -> RESERVED
+[   0.026s] customer-13  #63    received             {'chocolate': 2, 'rice': 2, 'avocado': 2}
+[   0.026s] customer-11  #64    received             {'coffee': 2, 'golden_mango': 2}
+[   0.026s] customer-10  #65    received             {'milk': 2, 'chocolate': 2, 'rice': 1}
+[   0.026s] customer-09  #66    received             {'chocolate': 2, 'rice': 2}
+[   0.026s] customer-12  #67    received             {'avocado': 1, 'bread': 1, 'chocolate': 1}
+[   0.026s] customer-13  #68    received             {'chocolate': 2, 'bread': 2}
+[   0.026s] customer-11  #69    received             {'chocolate': 2}
+[   0.026s] customer-10  #70    received             {'avocado': 1, 'bread': 1, 'golden_mango': 1}
+[   0.026s] customer-12  #71    received             {'rice': 1}
+[   0.026s] customer-13  #72    received             {'rice': 2, 'avocado': 2}
+[   0.026s] customer-11  #73    received             {'rice': 2, 'chocolate': 2}
+[   0.026s] customer-10  #74    received             {'avocado': 2}
+[   0.027s] customer-12  #75    received             {'eggs': 1, 'golden_mango': 1}
+[   0.027s] customer-13  #76    received             {'eggs': 2}
+[   0.027s] customer-11  #77    received             {'milk': 1, 'golden_mango': 2, 'avocado': 1}
+[   0.027s] customer-10  #78    received             {'rice': 1, 'chocolate': 1, 'milk': 2}
+[   0.027s] customer-12  #79    received             {'eggs': 2, 'bread': 1, 'golden_mango': 1}
+[   0.027s] customer-13  #80    received             {'milk': 2}
+[   0.027s] customer-11  #81    received             {'eggs': 2, 'chocolate': 2}
+[   0.027s] customer-11  #82    received             {'milk': 1}
+[   0.027s] customer-13  #83    received             {'eggs': 2}
+[   0.027s] customer-11  #84    received             {'bread': 2}
+[   0.027s] customer-11  #85    received             {'rice': 2, 'avocado': 2}
+[   0.027s] customer-11  #86    received             {'milk': 2}
+[   0.027s] customer-14  #87    received             {'rice': 2}
+[   0.027s] customer-00  #1     cancelled            RESERVED -> CANCELLED (cancelled by customer)
+[   0.027s] customer-00  #1     stock_released       release number 1
+[   0.028s] reserver-4   #63    reserved             RECEIVED -> RESERVED
+[   0.028s] reserver-4   #64    reserved             RECEIVED -> RESERVED
+[   0.028s] reserver-4   #65    reserved             RECEIVED -> RESERVED
+[   0.028s] reserver-4   #66    reserved             RECEIVED -> RESERVED
+[   0.028s] reserver-4   #67    reserved             RECEIVED -> RESERVED
+[   0.028s] reserver-3   #70    reserved             RECEIVED -> RESERVED
+[   0.028s] reserver-3   #72    reserved             RECEIVED -> RESERVED
+[   0.028s] reserver-3   #73    reserved             RECEIVED -> RESERVED
+[   0.028s] reserver-3   #74    reserved             RECEIVED -> RESERVED
+[   0.028s] reserver-3   #75    reserved             RECEIVED -> RESERVED
+[   0.028s] reserver-3   #76    reserved             RECEIVED -> RESERVED
+[   0.028s] reserver-3   #77    reserved             RECEIVED -> RESERVED
+[   0.028s] reserver-3   #78    reserved             RECEIVED -> RESERVED
+[   0.028s] reserver-3   #79    reserved             RECEIVED -> RESERVED
+[   0.028s] reserver-3   #80    reserved             RECEIVED -> RESERVED
+[   0.028s] reserver-3   #81    reserved             RECEIVED -> RESERVED
+[   0.028s] reserver-3   #82    reserved             RECEIVED -> RESERVED
+[   0.028s] reserver-3   #83    reserved             RECEIVED -> RESERVED
+[   0.028s] reserver-3   #84    reserved             RECEIVED -> RESERVED
+[   0.028s] reserver-3   #85    reserved             RECEIVED -> RESERVED
+[   0.028s] reserver-3   #86    reserved             RECEIVED -> RESERVED
+[   0.028s] reserver-3   #87    reserved             RECEIVED -> RESERVED
+[   0.028s] customer-14  #88    received             {'rice': 1}
+[   0.028s] customer-13  #89    received             {'rice': 2}
+[   0.029s] customer-12  #90    received             {'rice': 2, 'chocolate': 2}
+[   0.029s] customer-14  #91    received             {'bread': 2}
+[   0.029s] customer-15  #92    received             {'coffee': 1, 'chocolate': 1}
+[   0.029s] customer-13  #93    received             {'rice': 1, 'eggs': 1}
+[   0.029s] customer-12  #94    received             {'rice': 2, 'avocado': 1, 'eggs': 1}
+[   0.029s] customer-14  #95    received             {'bread': 1}
+[   0.029s] customer-00  #96    received             {'avocado': 2, 'chocolate': 1, 'eggs': 2}
+[   0.029s] customer-15  #97    received             {'avocado': 2}
+[   0.029s] customer-13  #98    received             {'bread': 1}
+[   0.029s] customer-12  #99    received             {'golden_mango': 2, 'avocado': 1}
+[   0.029s] customer-14  #100   received             {'golden_mango': 1, 'chocolate': 1}
+[   0.029s] customer-15  #101   received             {'rice': 1, 'chocolate': 2, 'golden_mango': 1}
+[   0.029s] customer-13  #102   received             {'bread': 2}
+[   0.029s] customer-12  #103   received             {'chocolate': 2, 'golden_mango': 2, 'coffee': 1}
+[   0.029s] customer-12  #104   received             {'avocado': 2, 'golden_mango': 1, 'chocolate': 2}
+[   0.029s] customer-14  #105   received             {'coffee': 1, 'rice': 2, 'eggs': 2}
+[   0.029s] customer-14  #106   received             {'coffee': 1, 'rice': 2}
+[   0.029s] customer-14  #107   received             {'chocolate': 1, 'golden_mango': 1}
+[   0.029s] customer-14  #108   received             {'milk': 2, 'bread': 1, 'coffee': 1}
+[   0.029s] customer-14  #109   received             {'milk': 2, 'coffee': 1, 'eggs': 1}
+[   0.029s] customer-15  #110   received             {'rice': 2, 'chocolate': 1, 'golden_mango': 2}
+[   0.029s] customer-15  #111   received             {'eggs': 1}
+[   0.029s] customer-15  #112   received             {'chocolate': 1, 'coffee': 1}
+[   0.029s] customer-15  #113   received             {'chocolate': 1}
+[   0.029s] customer-15  #114   received             {'chocolate': 2, 'eggs': 1, 'avocado': 2}
+[   0.029s] customer-15  #115   received             {'eggs': 2, 'rice': 1, 'golden_mango': 2}
+[   0.029s] customer-15  #116   received             {'eggs': 1}
+[   0.029s] customer-03  #4     cancelled            RESERVED -> CANCELLED (cancelled by customer)
+[   0.029s] customer-03  #4     stock_released       release number 1
+[   0.029s] customer-03  #117   received             {'milk': 2}
+[   0.029s] reserver-4   #69    reserved             RECEIVED -> RESERVED
+[   0.030s] reserver-4   #88    reserved             RECEIVED -> RESERVED
+[   0.030s] reserver-1   #71    reserved             RECEIVED -> RESERVED
+[   0.030s] reserver-3   #90    reserved             RECEIVED -> RESERVED
+[   0.030s] reserver-3   #92    reserved             RECEIVED -> RESERVED
+[   0.030s] reserver-3   #93    reserved             RECEIVED -> RESERVED
+[   0.030s] customer-01  #2     cancelled            RESERVED -> CANCELLED (cancelled by customer)
+[   0.030s] customer-01  #2     stock_released       release number 1
+[   0.030s] customer-02  #3     cancelled            RESERVED -> CANCELLED (cancelled by customer)
+[   0.030s] customer-02  #3     stock_released       release number 1
+[   0.030s] payer-8      #10    paid                 RESERVED -> PAID
+[   0.030s] packer-6     #10    station_taken        packer-6
+[   0.030s] packer-6     #10    preparing            PAID -> PREPARING
+[   0.030s] reserver-2   #68    reserved             RECEIVED -> RESERVED
+[   0.030s] reserver-2   #95    reserved             RECEIVED -> RESERVED
+[   0.030s] reserver-4   #89    reserved             RECEIVED -> RESERVED
+[   0.030s] reserver-1   #91    reserved             RECEIVED -> RESERVED
+[   0.030s] reserver-1   #97    reserved             RECEIVED -> RESERVED
+[   0.030s] reserver-1   #98    reserved             RECEIVED -> RESERVED
+[   0.030s] reserver-3   #94    reserved             RECEIVED -> RESERVED
+[   0.030s] reserver-3   #100   reserved             RECEIVED -> RESERVED
+[   0.030s] customer-16  #118   received             {'chocolate': 2, 'bread': 1, 'coffee': 2}
+[   0.030s] customer-01  #119   received             {'bread': 1, 'eggs': 1, 'avocado': 1}
+[   0.031s] customer-02  #120   received             {'avocado': 2, 'coffee': 1, 'eggs': 2}
+[   0.031s] payer-4      #4     late_payment_ignored bank said ok, but order is CANCELLED
+[   0.031s] customer-04  #5     cancelled            RESERVED -> CANCELLED (cancelled by customer)
+[   0.031s] customer-04  #5     stock_released       release number 1
+[   0.031s] customer-04  #121   received             {'avocado': 2, 'eggs': 2, 'milk': 1}
+[   0.031s] reserver-2   #96    reserved             RECEIVED -> RESERVED
+[   0.031s] reserver-2   #101   reserved             RECEIVED -> RESERVED
+[   0.031s] reserver-2   #102   reserved             RECEIVED -> RESERVED
+[   0.031s] reserver-2   #103   reserved             RECEIVED -> RESERVED
+[   0.031s] reserver-3   #104   reserved             RECEIVED -> RESERVED
+[   0.031s] reserver-3   #106   reserved             RECEIVED -> RESERVED
+[   0.031s] reserver-3   #107   reserved             RECEIVED -> RESERVED
+[   0.031s] reserver-3   #108   reserved             RECEIVED -> RESERVED
+[   0.031s] reserver-3   #109   reserved             RECEIVED -> RESERVED
+[   0.031s] reserver-3   #110   reserved             RECEIVED -> RESERVED
+[   0.031s] reserver-3   #111   reserved             RECEIVED -> RESERVED
+[   0.031s] payer-3      #3     late_payment_ignored bank said ok, but order is CANCELLED
+[   0.031s] reserver-1   #99    reserved             RECEIVED -> RESERVED
+[   0.031s] reserver-1   #113   reserved             RECEIVED -> RESERVED
+[   0.031s] customer-17  #122   received             {'rice': 1}
+[   0.031s] customer-16  #123   received             {'eggs': 1}
+[   0.031s] customer-18  #124   received             {'chocolate': 1, 'coffee': 2}
+[   0.032s] customer-17  #125   received             {'eggs': 1, 'rice': 2, 'chocolate': 2}
+[   0.032s] customer-16  #126   received             {'coffee': 2}
+[   0.032s] customer-18  #127   received             {'chocolate': 2, 'rice': 1}
+[   0.032s] customer-17  #128   received             {'avocado': 1}
+[   0.032s] customer-19  #129   received             {'eggs': 2}
+[   0.032s] customer-16  #130   received             {'chocolate': 2, 'eggs': 2, 'golden_mango': 1}
+[   0.032s] customer-18  #131   received             {'avocado': 2, 'bread': 1, 'rice': 2}
+[   0.032s] reserver-2   #105   reserved             RECEIVED -> RESERVED
+[   0.032s] customer-18  #132   received             {'eggs': 2, 'avocado': 2, 'rice': 2}
+[   0.032s] customer-19  #133   received             {'avocado': 2}
+[   0.032s] reserver-4   #112   reserved             RECEIVED -> RESERVED
+[   0.032s] customer-16  #134   received             {'golden_mango': 1}
+[   0.032s] customer-17  #135   received             {'bread': 1, 'milk': 2}
+[   0.032s] customer-18  #136   received             {'milk': 1}
+[   0.032s] customer-19  #137   received             {'avocado': 2, 'bread': 1}
+[   0.032s] customer-16  #138   received             {'coffee': 1, 'milk': 1, 'avocado': 2}
+[   0.032s] customer-17  #139   received             {'avocado': 1, 'chocolate': 1, 'eggs': 1}
+[   0.032s] customer-18  #140   received             {'milk': 2, 'rice': 2}
+[   0.032s] customer-19  #141   received             {'avocado': 2, 'golden_mango': 1}
+[   0.032s] customer-16  #142   received             {'avocado': 1, 'golden_mango': 1, 'coffee': 1}
+[   0.032s] customer-17  #143   received             {'avocado': 2, 'coffee': 1, 'rice': 1}
+[   0.032s] customer-18  #144   received             {'coffee': 1}
+[   0.032s] customer-18  #145   received             {'avocado': 2}
+[   0.032s] customer-16  #146   received             {'eggs': 1, 'rice': 2}
+[   0.032s] customer-20  #147   received             {'bread': 2}
+[   0.032s] customer-20  #148   received             {'milk': 1, 'eggs': 2}
+[   0.032s] customer-19  #149   received             {'bread': 2, 'eggs': 2}
+[   0.032s] customer-18  #150   received             {'bread': 2, 'milk': 2, 'coffee': 1}
+[   0.032s] reserver-1   #115   reserved             RECEIVED -> RESERVED
+[   0.032s] customer-16  #151   received             {'coffee': 1, 'golden_mango': 1, 'eggs': 1}
+[   0.033s] customer-17  #152   received             {'chocolate': 2}
+[   0.033s] customer-20  #153   received             {'rice': 1, 'golden_mango': 2}
+[   0.033s] customer-19  #154   received             {'avocado': 2}
+[   0.033s] customer-18  #155   received             {'golden_mango': 2, 'bread': 2, 'rice': 1}
+[   0.033s] customer-16  #156   received             {'coffee': 2}
+[   0.033s] customer-17  #157   received             {'rice': 2, 'chocolate': 2, 'golden_mango': 1}
+[   0.033s] customer-20  #158   received             {'coffee': 2, 'eggs': 1}
+[   0.033s] customer-19  #159   received             {'milk': 1}
+[   0.033s] customer-17  #160   received             {'rice': 2}
+[   0.033s] customer-20  #161   received             {'bread': 2, 'coffee': 2}
+[   0.033s] customer-19  #162   received             {'golden_mango': 2}
+[   0.033s] customer-20  #163   received             {'coffee': 1, 'rice': 2}
+[   0.033s] customer-20  #164   received             {'golden_mango': 2, 'eggs': 1}
+[   0.033s] customer-20  #165   received             {'bread': 1}
+[   0.033s] customer-20  #166   received             {'golden_mango': 1, 'milk': 1}
+[   0.033s] reserver-3   #114   reserved             RECEIVED -> RESERVED
+[   0.033s] reserver-3   #118   reserved             RECEIVED -> RESERVED
+[   0.033s] reserver-3   #119   reserved             RECEIVED -> RESERVED
+[   0.033s] reserver-1   #117   reserved             RECEIVED -> RESERVED
+[   0.033s] reserver-1   #121   reserved             RECEIVED -> RESERVED
+... 1825 more events not shown (log capped at 300)
+
+Checks
+------------------------------------------------------------------------
+PASS  all 50 customer threads finished
+PASS  all 500 orders were created
+PASS  every order reached a final state before shutdown
+PASS  at least one order was dispatched
+PASS  highest PREPARING count is exactly 3 (never more)
+PASS  at least one packer waited for a station
+PASS  every worker thread stopped (still_running is empty)
+PASS  I1: stock never went below zero
+PASS  I2: initial + restocked == available + reserved + dispatched
+PASS  I3: nothing reserved, every order final
+PASS  I4: every order followed the state machine
+PASS  I5: every release happened exactly once
+PASS  I6: max PREPARING at once = 3 (limit 3)
+PASS  I7: watchdog stalls = 0
+
+Metrics
+------------------------------------------------------------------------
+orders = 500
+dispatched = 195
+cancelled = 13
+rejected = 252
+payment_failed = 40
+max_preparing = 3
+ever_waited_for_station = 98
+seconds = 2.657
+throughput_orders_per_second = 188.2
+p95_received_to_reserved_s = 0.0084
+p95_reserved_to_paid_s = 1.2899
+p95_paid_to_preparing_s = 1.1788
+p95_preparing_to_dispatched_s = 0.0558
+
+VERDICT: PASS

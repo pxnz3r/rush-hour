@@ -1,0 +1,333 @@
+========================================================================
+T10: Slow order isolation (6 s payment next to 50 normal orders)
+========================================================================
+Python: 3.14.10 free-threading build (main, Nov 24 2026, 17:00:37) [MSC v.1944 64 bit (AMD64)]
+GIL: disabled (free-threaded build)
+Settings: reservation_workers=4, payment_workers=8, packing_workers=6, packing_stations=3, payment_timeout=1.0, payment_ok_chance=0.75, payment_fail_chance=0.15, payment_normal_time=(0.005, 0.02), payment_slow_time=(0.2, 0.6), prep_steps=5, prep_step_time=(0.002, 0.006), poll_interval=0.02, shutdown_grace=3.0, stall_after=2.0, intake_queue_size=1000, seed=42
+
+Event log (356 events)
+------------------------------------------------------------------------
+[   0.027s] MainThread   #1     received             {'milk': 1}
+[   0.027s] reserver-1   #1     reserved             RECEIVED -> RESERVED
+[   0.028s] customer-00  #2     received             {'avocado': 1, 'coffee': 1, 'milk': 2}
+[   0.028s] customer-00  #3     received             {'eggs': 1, 'golden_mango': 1}
+[   0.028s] customer-00  #4     received             {'rice': 1, 'chocolate': 2, 'avocado': 1}
+[   0.028s] customer-00  #5     received             {'chocolate': 2, 'eggs': 2}
+[   0.028s] reserver-2   #2     reserved             RECEIVED -> RESERVED
+[   0.028s] customer-00  #6     received             {'eggs': 2, 'milk': 2}
+[   0.029s] customer-01  #7     received             {'eggs': 2}
+[   0.029s] customer-01  #8     received             {'rice': 1}
+[   0.029s] customer-01  #9     received             {'milk': 1, 'avocado': 1}
+[   0.029s] customer-01  #10    received             {'coffee': 2}
+[   0.029s] customer-01  #11    received             {'golden_mango': 2, 'milk': 2, 'bread': 2}
+[   0.029s] reserver-3   #3     reserved             RECEIVED -> RESERVED
+[   0.029s] reserver-1   #5     reserved             RECEIVED -> RESERVED
+[   0.029s] reserver-4   #4     reserved             RECEIVED -> RESERVED
+[   0.029s] reserver-4   #7     reserved             RECEIVED -> RESERVED
+[   0.029s] reserver-3   #8     reserved             RECEIVED -> RESERVED
+[   0.029s] reserver-3   #9     reserved             RECEIVED -> RESERVED
+[   0.029s] reserver-3   #10    reserved             RECEIVED -> RESERVED
+[   0.029s] customer-02  #12    received             {'bread': 2, 'golden_mango': 1}
+[   0.029s] reserver-2   #6     reserved             RECEIVED -> RESERVED
+[   0.029s] customer-02  #13    received             {'milk': 1}
+[   0.029s] customer-02  #14    received             {'avocado': 2}
+[   0.030s] customer-02  #15    received             {'bread': 1, 'eggs': 1}
+[   0.030s] customer-02  #16    received             {'golden_mango': 1, 'eggs': 1}
+[   0.030s] customer-03  #17    received             {'rice': 1}
+[   0.030s] reserver-3   #11    reserved             RECEIVED -> RESERVED
+[   0.030s] reserver-2   #12    reserved             RECEIVED -> RESERVED
+[   0.030s] reserver-4   #14    reserved             RECEIVED -> RESERVED
+[   0.030s] reserver-4   #16    reserved             RECEIVED -> RESERVED
+[   0.030s] reserver-4   #17    reserved             RECEIVED -> RESERVED
+[   0.030s] customer-03  #18    received             {'golden_mango': 2}
+[   0.030s] customer-03  #19    received             {'rice': 2, 'bread': 1}
+[   0.030s] customer-03  #20    received             {'chocolate': 2, 'milk': 2, 'avocado': 2}
+[   0.030s] reserver-3   #18    reserved             RECEIVED -> RESERVED
+[   0.030s] reserver-2   #15    reserved             RECEIVED -> RESERVED
+[   0.030s] reserver-1   #13    reserved             RECEIVED -> RESERVED
+[   0.030s] reserver-1   #19    reserved             RECEIVED -> RESERVED
+[   0.030s] customer-04  #21    received             {'golden_mango': 2, 'chocolate': 1}
+[   0.031s] customer-03  #22    received             {'chocolate': 1}
+[   0.031s] reserver-2   #20    reserved             RECEIVED -> RESERVED
+[   0.031s] reserver-2   #22    reserved             RECEIVED -> RESERVED
+[   0.031s] customer-05  #23    received             {'rice': 1, 'coffee': 2}
+[   0.031s] customer-05  #24    received             {'golden_mango': 2, 'eggs': 1, 'coffee': 2}
+[   0.031s] customer-05  #25    received             {'milk': 1}
+[   0.031s] customer-05  #26    received             {'rice': 1}
+[   0.031s] customer-05  #27    received             {'golden_mango': 1}
+[   0.031s] reserver-2   #23    reserved             RECEIVED -> RESERVED
+[   0.031s] reserver-2   #25    reserved             RECEIVED -> RESERVED
+[   0.031s] reserver-3   #26    reserved             RECEIVED -> RESERVED
+[   0.032s] customer-06  #28    received             {'bread': 2}
+[   0.032s] reserver-4   #21    reserved             RECEIVED -> RESERVED
+[   0.032s] customer-04  #29    received             {'avocado': 2}
+[   0.032s] customer-04  #30    received             {'coffee': 2, 'avocado': 2}
+[   0.032s] customer-04  #31    received             {'chocolate': 2, 'coffee': 1}
+[   0.032s] customer-04  #32    received             {'eggs': 2, 'rice': 1, 'coffee': 1}
+[   0.032s] reserver-1   #24    reserved             RECEIVED -> RESERVED
+[   0.032s] reserver-2   #27    reserved             RECEIVED -> RESERVED
+[   0.032s] reserver-3   #29    reserved             RECEIVED -> RESERVED
+[   0.032s] reserver-3   #31    reserved             RECEIVED -> RESERVED
+[   0.032s] reserver-3   #32    reserved             RECEIVED -> RESERVED
+[   0.032s] customer-07  #33    received             {'milk': 1, 'rice': 2}
+[   0.033s] customer-07  #34    received             {'avocado': 1}
+[   0.033s] customer-07  #35    received             {'chocolate': 2, 'golden_mango': 1}
+[   0.033s] customer-07  #36    received             {'milk': 1, 'rice': 2}
+[   0.033s] customer-07  #37    received             {'bread': 1}
+[   0.034s] customer-06  #38    received             {'chocolate': 2, 'coffee': 2}
+[   0.034s] customer-06  #39    received             {'eggs': 2, 'milk': 2}
+[   0.034s] customer-06  #40    received             {'chocolate': 1, 'golden_mango': 2}
+[   0.034s] customer-06  #41    received             {'avocado': 2, 'golden_mango': 1, 'bread': 1}
+[   0.035s] reserver-4   #28    reserved             RECEIVED -> RESERVED
+[   0.035s] reserver-4   #33    reserved             RECEIVED -> RESERVED
+[   0.035s] reserver-4   #34    reserved             RECEIVED -> RESERVED
+[   0.035s] reserver-4   #35    reserved             RECEIVED -> RESERVED
+[   0.035s] reserver-4   #36    reserved             RECEIVED -> RESERVED
+[   0.035s] reserver-4   #37    reserved             RECEIVED -> RESERVED
+[   0.035s] reserver-4   #38    reserved             RECEIVED -> RESERVED
+[   0.035s] reserver-4   #39    reserved             RECEIVED -> RESERVED
+[   0.035s] reserver-4   #40    reserved             RECEIVED -> RESERVED
+[   0.035s] reserver-4   #41    reserved             RECEIVED -> RESERVED
+[   0.036s] reserver-2   #30    reserved             RECEIVED -> RESERVED
+[   0.036s] customer-08  #42    received             {'coffee': 2, 'avocado': 2}
+[   0.036s] customer-08  #43    received             {'milk': 1, 'coffee': 2, 'golden_mango': 2}
+[   0.036s] customer-08  #44    received             {'avocado': 1}
+[   0.036s] customer-08  #45    received             {'milk': 2, 'rice': 1}
+[   0.036s] customer-08  #46    received             {'milk': 1}
+[   0.036s] reserver-3   #42    reserved             RECEIVED -> RESERVED
+[   0.036s] reserver-3   #43    reserved             RECEIVED -> RESERVED
+[   0.037s] reserver-3   #44    reserved             RECEIVED -> RESERVED
+[   0.037s] reserver-3   #45    reserved             RECEIVED -> RESERVED
+[   0.037s] reserver-3   #46    reserved             RECEIVED -> RESERVED
+[   0.038s] customer-09  #47    received             {'golden_mango': 2}
+[   0.038s] customer-09  #48    received             {'rice': 1, 'coffee': 2}
+[   0.038s] customer-09  #49    received             {'eggs': 2, 'rice': 2}
+[   0.038s] customer-09  #50    received             {'rice': 2, 'golden_mango': 2}
+[   0.038s] customer-09  #51    received             {'eggs': 2, 'coffee': 2, 'milk': 1}
+[   0.038s] reserver-4   #47    reserved             RECEIVED -> RESERVED
+[   0.038s] reserver-4   #48    reserved             RECEIVED -> RESERVED
+[   0.038s] reserver-4   #49    reserved             RECEIVED -> RESERVED
+[   0.038s] reserver-1   #51    reserved             RECEIVED -> RESERVED
+[   0.039s] reserver-4   #50    reserved             RECEIVED -> RESERVED
+[   0.039s] payer-2      #2     paid                 RESERVED -> PAID
+[   0.039s] packer-1     #2     station_taken        packer-1
+[   0.039s] packer-1     #2     preparing            PAID -> PREPARING
+[   0.040s] payer-6      #4     paid                 RESERVED -> PAID
+[   0.040s] packer-2     #4     station_taken        packer-2
+[   0.040s] packer-2     #4     preparing            PAID -> PREPARING
+[   0.040s] payer-3      #7     paid                 RESERVED -> PAID
+[   0.040s] payer-4      #3     paid                 RESERVED -> PAID
+[   0.040s] payer-5      #5     paid                 RESERVED -> PAID
+[   0.041s] payer-7      #8     paid                 RESERVED -> PAID
+[   0.041s] payer-8      #9     paid                 RESERVED -> PAID
+[   0.041s] packer-4     #3     station_taken        packer-4
+[   0.041s] packer-4     #3     preparing            PAID -> PREPARING
+[   0.049s] payer-2      #10    paid                 RESERVED -> PAID
+[   0.050s] payer-6      #6     paid                 RESERVED -> PAID
+[   0.050s] payer-3      #11    paid                 RESERVED -> PAID
+[   0.051s] payer-7      #16    paid                 RESERVED -> PAID
+[   0.051s] payer-8      #14    paid                 RESERVED -> PAID
+[   0.051s] payer-4      #12    paid                 RESERVED -> PAID
+[   0.051s] payer-5      #17    paid                 RESERVED -> PAID
+[   0.060s] payer-2      #18    paid                 RESERVED -> PAID
+[   0.060s] packer-2     #4     dispatched           PREPARING -> DISPATCHED
+[   0.060s] packer-2     #4     station_freed        packer-2
+[   0.060s] packer-6     #8     station_taken        packer-6
+[   0.060s] packer-6     #8     preparing            PAID -> PREPARING
+[   0.061s] payer-3      #13    paid                 RESERVED -> PAID
+[   0.061s] payer-6      #15    paid                 RESERVED -> PAID
+[   0.062s] payer-5      #22    paid                 RESERVED -> PAID
+[   0.062s] payer-7      #20    paid                 RESERVED -> PAID
+[   0.062s] payer-4      #23    paid                 RESERVED -> PAID
+[   0.062s] packer-1     #2     dispatched           PREPARING -> DISPATCHED
+[   0.062s] packer-1     #2     station_freed        packer-1
+[   0.062s] packer-5     #5     station_taken        packer-5
+[   0.062s] packer-5     #5     preparing            PAID -> PREPARING
+[   0.062s] payer-8      #19    paid                 RESERVED -> PAID
+[   0.062s] packer-4     #3     dispatched           PREPARING -> DISPATCHED
+[   0.062s] packer-4     #3     station_freed        packer-4
+[   0.062s] packer-1     #10    station_taken        packer-1
+[   0.062s] packer-1     #10    preparing            PAID -> PREPARING
+[   0.070s] payer-2      #25    paid                 RESERVED -> PAID
+[   0.071s] payer-3      #26    paid                 RESERVED -> PAID
+[   0.071s] payer-6      #21    paid                 RESERVED -> PAID
+[   0.072s] payer-5      #24    paid                 RESERVED -> PAID
+[   0.073s] payer-7      #27    paid                 RESERVED -> PAID
+[   0.073s] payer-8      #31    paid                 RESERVED -> PAID
+[   0.073s] payer-4      #29    paid                 RESERVED -> PAID
+[   0.080s] packer-6     #8     dispatched           PREPARING -> DISPATCHED
+[   0.080s] packer-6     #8     station_freed        packer-6
+[   0.080s] packer-2     #9     station_taken        packer-2
+[   0.080s] packer-2     #9     preparing            PAID -> PREPARING
+[   0.081s] payer-2      #32    paid                 RESERVED -> PAID
+[   0.082s] payer-6      #28    paid                 RESERVED -> PAID
+[   0.082s] payer-3      #33    paid                 RESERVED -> PAID
+[   0.083s] payer-5      #34    paid                 RESERVED -> PAID
+[   0.085s] payer-8      #35    paid                 RESERVED -> PAID
+[   0.085s] payer-7      #37    paid                 RESERVED -> PAID
+[   0.085s] payer-4      #36    paid                 RESERVED -> PAID
+[   0.086s] packer-1     #10    dispatched           PREPARING -> DISPATCHED
+[   0.086s] packer-1     #10    station_freed        packer-1
+[   0.086s] packer-3     #7     station_taken        packer-3
+[   0.086s] packer-3     #7     preparing            PAID -> PREPARING
+[   0.090s] packer-5     #5     dispatched           PREPARING -> DISPATCHED
+[   0.090s] packer-5     #5     station_freed        packer-5
+[   0.090s] packer-4     #6     station_taken        packer-4
+[   0.090s] packer-4     #6     preparing            PAID -> PREPARING
+[   0.091s] payer-2      #38    paid                 RESERVED -> PAID
+[   0.092s] payer-6      #39    paid                 RESERVED -> PAID
+[   0.092s] payer-3      #40    paid                 RESERVED -> PAID
+[   0.093s] payer-5      #41    paid                 RESERVED -> PAID
+[   0.095s] payer-4      #43    paid                 RESERVED -> PAID
+[   0.095s] payer-7      #42    paid                 RESERVED -> PAID
+[   0.095s] payer-8      #30    paid                 RESERVED -> PAID
+[   0.102s] payer-6      #45    paid                 RESERVED -> PAID
+[   0.102s] packer-2     #9     dispatched           PREPARING -> DISPATCHED
+[   0.102s] packer-2     #9     station_freed        packer-2
+[   0.102s] payer-2      #44    paid                 RESERVED -> PAID
+[   0.102s] packer-6     #11    station_taken        packer-6
+[   0.102s] packer-6     #11    preparing            PAID -> PREPARING
+[   0.103s] payer-3      #46    paid                 RESERVED -> PAID
+[   0.104s] payer-5      #47    paid                 RESERVED -> PAID
+[   0.106s] payer-7      #51    paid                 RESERVED -> PAID
+[   0.106s] payer-8      #49    paid                 RESERVED -> PAID
+[   0.106s] payer-4      #48    paid                 RESERVED -> PAID
+[   0.112s] packer-3     #7     dispatched           PREPARING -> DISPATCHED
+[   0.112s] packer-3     #7     station_freed        packer-3
+[   0.112s] packer-3     #17    station_taken        packer-3
+[   0.112s] packer-3     #17    preparing            PAID -> PREPARING
+[   0.113s] payer-6      #50    paid                 RESERVED -> PAID
+[   0.113s] packer-4     #6     dispatched           PREPARING -> DISPATCHED
+[   0.113s] packer-4     #6     station_freed        packer-4
+[   0.114s] packer-5     #14    station_taken        packer-5
+[   0.114s] packer-5     #14    preparing            PAID -> PREPARING
+[   0.122s] packer-6     #11    dispatched           PREPARING -> DISPATCHED
+[   0.122s] packer-6     #11    station_freed        packer-6
+[   0.122s] packer-2     #12    station_taken        packer-2
+[   0.122s] packer-2     #12    preparing            PAID -> PREPARING
+[   0.133s] packer-3     #17    dispatched           PREPARING -> DISPATCHED
+[   0.133s] packer-3     #17    station_freed        packer-3
+[   0.133s] packer-3     #15    station_taken        packer-3
+[   0.133s] packer-3     #15    preparing            PAID -> PREPARING
+[   0.134s] packer-5     #14    dispatched           PREPARING -> DISPATCHED
+[   0.134s] packer-5     #14    station_freed        packer-5
+[   0.134s] packer-4     #18    station_taken        packer-4
+[   0.134s] packer-4     #18    preparing            PAID -> PREPARING
+[   0.145s] packer-2     #12    dispatched           PREPARING -> DISPATCHED
+[   0.145s] packer-2     #12    station_freed        packer-2
+[   0.145s] packer-6     #13    station_taken        packer-6
+[   0.145s] packer-6     #13    preparing            PAID -> PREPARING
+[   0.157s] packer-3     #15    dispatched           PREPARING -> DISPATCHED
+[   0.157s] packer-3     #15    station_freed        packer-3
+[   0.157s] packer-1     #16    station_taken        packer-1
+[   0.157s] packer-1     #16    preparing            PAID -> PREPARING
+[   0.158s] packer-4     #18    dispatched           PREPARING -> DISPATCHED
+[   0.158s] packer-4     #18    station_freed        packer-4
+[   0.159s] packer-5     #22    station_taken        packer-5
+[   0.159s] packer-5     #22    preparing            PAID -> PREPARING
+[   0.165s] packer-6     #13    dispatched           PREPARING -> DISPATCHED
+[   0.165s] packer-6     #13    station_freed        packer-6
+[   0.165s] packer-6     #25    station_taken        packer-6
+[   0.166s] packer-6     #25    preparing            PAID -> PREPARING
+[   0.175s] packer-1     #16    dispatched           PREPARING -> DISPATCHED
+[   0.175s] packer-1     #16    station_freed        packer-1
+[   0.175s] packer-3     #23    station_taken        packer-3
+[   0.175s] packer-3     #23    preparing            PAID -> PREPARING
+[   0.179s] packer-5     #22    dispatched           PREPARING -> DISPATCHED
+[   0.179s] packer-5     #22    station_freed        packer-5
+[   0.180s] packer-4     #19    station_taken        packer-4
+[   0.180s] packer-4     #19    preparing            PAID -> PREPARING
+[   0.188s] packer-6     #25    dispatched           PREPARING -> DISPATCHED
+[   0.188s] packer-6     #25    station_freed        packer-6
+[   0.189s] packer-2     #20    station_taken        packer-2
+[   0.189s] packer-2     #20    preparing            PAID -> PREPARING
+[   0.196s] packer-3     #23    dispatched           PREPARING -> DISPATCHED
+[   0.196s] packer-3     #23    station_freed        packer-3
+[   0.197s] packer-1     #26    station_taken        packer-1
+[   0.197s] packer-1     #26    preparing            PAID -> PREPARING
+[   0.208s] packer-4     #19    dispatched           PREPARING -> DISPATCHED
+[   0.208s] packer-4     #19    station_freed        packer-4
+[   0.208s] packer-4     #31    station_taken        packer-4
+[   0.208s] packer-4     #31    preparing            PAID -> PREPARING
+[   0.211s] packer-2     #20    dispatched           PREPARING -> DISPATCHED
+[   0.211s] packer-2     #20    station_freed        packer-2
+[   0.211s] packer-2     #29    station_taken        packer-2
+[   0.211s] packer-2     #29    preparing            PAID -> PREPARING
+[   0.216s] packer-1     #26    dispatched           PREPARING -> DISPATCHED
+[   0.216s] packer-1     #26    station_freed        packer-1
+[   0.217s] packer-1     #32    station_taken        packer-1
+[   0.217s] packer-1     #32    preparing            PAID -> PREPARING
+[   0.229s] packer-4     #31    dispatched           PREPARING -> DISPATCHED
+[   0.229s] packer-4     #31    station_freed        packer-4
+[   0.229s] packer-4     #28    station_taken        packer-4
+[   0.229s] packer-4     #28    preparing            PAID -> PREPARING
+[   0.237s] packer-2     #29    dispatched           PREPARING -> DISPATCHED
+[   0.237s] packer-2     #29    station_freed        packer-2
+[   0.237s] packer-2     #33    station_taken        packer-2
+[   0.237s] packer-2     #33    preparing            PAID -> PREPARING
+[   0.238s] packer-1     #32    dispatched           PREPARING -> DISPATCHED
+[   0.238s] packer-1     #32    station_freed        packer-1
+[   0.238s] packer-3     #27    station_taken        packer-3
+[   0.238s] packer-3     #27    preparing            PAID -> PREPARING
+[   0.253s] packer-4     #28    dispatched           PREPARING -> DISPATCHED
+[   0.253s] packer-4     #28    station_freed        packer-4
+[   0.253s] packer-5     #21    station_taken        packer-5
+[   0.253s] packer-5     #21    preparing            PAID -> PREPARING
+[   0.256s] packer-2     #33    dispatched           PREPARING -> DISPATCHED
+[   0.256s] packer-2     #33    station_freed        packer-2
+[   0.256s] packer-6     #24    station_taken        packer-6
+[   0.256s] packer-6     #24    preparing            PAID -> PREPARING
+[   0.258s] packer-3     #27    dispatched           PREPARING -> DISPATCHED
+[   0.258s] packer-3     #27    station_freed        packer-3
+[   0.258s] packer-3     #36    station_taken        packer-3
+[   0.258s] packer-3     #36    preparing            PAID -> PREPARING
+[   0.277s] packer-3     #36    dispatched           PREPARING -> DISPATCHED
+[   0.277s] packer-3     #36    station_freed        packer-3
+[   0.278s] packer-1     #34    station_taken        packer-1
+[   0.278s] packer-1     #34    preparing            PAID -> PREPARING
+[   0.279s] packer-5     #21    dispatched           PREPARING -> DISPATCHED
+[   0.279s] packer-5     #21    station_freed        packer-5
+[   0.280s] packer-2     #37    station_taken        packer-2
+[   0.280s] packer-2     #37    preparing            PAID -> PREPARING
+[   0.281s] packer-6     #24    dispatched           PREPARING -> DISPATCHED
+[   0.281s] packer-6     #24    station_freed        packer-6
+[   0.281s] packer-4     #35    station_taken        packer-4
+[   0.281s] packer-4     #35    preparing            PAID -> PREPARING
+[   0.300s] packer-2     #37    dispatched           PREPARING -> DISPATCHED
+[   0.300s] packer-2     #37    station_freed        packer-2
+[   0.301s] packer-3     #38    station_taken        packer-3
+[   0.301s] packer-3     #38    preparing            PAID -> PREPARING
+[   0.302s] packer-4     #35    dispatched           PREPARING -> DISPATCHED
+[   0.302s] packer-4     #35    station_freed        packer-4
+[   0.302s] packer-5     #39    station_taken        packer-5
+[   0.302s] packer-5     #39    preparing            PAID -> PREPARING
+[   0.302s] packer-1     #34    dispatched           PREPARING -> DISPATCHED
+[   0.302s] packer-1     #34    station_freed        packer-1
+[   0.302s] packer-6     #40    station_taken        packer-6
+[   0.302s] packer-6     #40    preparing            PAID -> PREPARING
+[   0.322s] packer-3     #38    dispatched           PREPARING -> DISPATCHED
+[   0.322s] packer-3     #38    station_freed        packer-3
+... 56 more events not shown (log capped at 300)
+
+Checks
+------------------------------------------------------------------------
+PASS  baseline run dispatched all 50 normal orders
+PASS  slow run dispatched all 50 normal orders
+PASS  baseline run: every invariant holds
+PASS  p95 with the slow order (0.368 s) <= 1.5 x baseline (0.376 s) + 0.05 s
+PASS  every worker thread stopped (still_running is empty)
+PASS  I1: stock never went below zero
+PASS  I2: initial + restocked == available + reserved + dispatched
+PASS  I3: nothing reserved, every order final
+PASS  I4: every order followed the state machine
+PASS  I5: every release happened exactly once
+PASS  I6: max PREPARING at once = 3 (limit 3)
+PASS  I7: watchdog stalls = 0
+
+Metrics
+------------------------------------------------------------------------
+baseline_p95_receive_to_dispatch_s = 0.3761
+with_slow_p95_receive_to_dispatch_s = 0.3675
+allowed_limit_s = 0.6142
+
+VERDICT: PASS
