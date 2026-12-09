@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rush Hour: a multithreaded online order processing system</title>
+<style>
+  /* Page setup: A4 with room at the top for the running header (names on every sheet). */
+  @page {
+    size: A4;
+    margin: 27mm 18mm 18mm 18mm;
+    @top-left { content: {{runhead_css}}; white-space: pre; font-family: Arial, sans-serif; font-size: 7.5pt;
+                line-height: 1.35; vertical-align: bottom; text-align: left; border-bottom: 0.6pt solid #000;
+                padding-bottom: 1.5mm; width: 174mm; }
+    @bottom-center { content: "Page " counter(page) " of " counter(pages); font-size: 8pt; font-family: Arial, sans-serif; }
+  }
+  html { font-family: Georgia, "Times New Roman", serif; font-size: 10.2pt; line-height: 1.34; color: #000; }
+  body { margin: 0; }
+  /* Running header: Chrome repeats fixed elements on every printed page. */
+  .runhead { position: fixed; top: -22mm; left: 0; right: 0; font-family: Arial, sans-serif;
+             font-size: 7.5pt; line-height: 1.35; border-bottom: 0.6pt solid #000; padding-bottom: 1mm; }
+  .runhead .t { font-weight: bold; }
+  h1 { font-family: Arial, Helvetica, sans-serif; font-size: 17pt; margin: 0 0 4mm; page-break-before: always; border-bottom: 1.2pt solid #000; padding-bottom: 1.5mm; }
+  h1.cont { page-break-before: auto; margin-top: 7mm; }
+  h2 { font-family: Arial, Helvetica, sans-serif; font-size: 12pt; margin: 5mm 0 1.5mm; page-break-after: avoid; }
+  h3 { font-family: Arial, Helvetica, sans-serif; font-size: 10.5pt; margin: 3.5mm 0 1mm; page-break-after: avoid; }
+  p { margin: 0 0 2.4mm; orphans: 3; widows: 3; }
+  ul, ol { margin: 0 0 2.6mm; padding-left: 6mm; }
+  li { margin-bottom: 0.8mm; }
+  code, pre { font-family: Consolas, "Courier New", monospace; font-size: 9pt; }
+  pre { border: 0.6pt solid #000; padding: 2mm 3mm; margin: 0 0 3mm; white-space: pre-wrap; background: #f4f4f4; page-break-inside: avoid; }
+  pre.evidence { font-size: 7.6pt; line-height: 1.25; background: #fff; border-width: 0.9pt; }
+  .evtitle { font-family: Arial, sans-serif; font-size: 8.5pt; font-weight: bold; margin: 3mm 0 0.6mm; page-break-after: avoid; }
+  table { border-collapse: collapse; width: 100%; margin: 1.5mm 0 3.5mm; font-size: 9.2pt; line-height: 1.28; }
+  th, td { border: 0.7pt solid #000; padding: 1.1mm 1.8mm; vertical-align: top; text-align: left; }
+  th { background: #e6e6e6; font-family: Arial, sans-serif; font-size: 8.8pt; }
+  tr { page-break-inside: avoid; }
+  table.members td { height: 11mm; }
+  .caption { font-family: Arial, sans-serif; font-size: 8.6pt; margin: 1mm 0 4mm; }
+  figure { margin: 2mm 0 1mm; page-break-inside: avoid; }
+  svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Arial, Helvetica, sans-serif; font-size: 11px; fill: #000; }
+  svg .sm { font-size: 9.5px; }
+  svg .bd { font-weight: bold; }
+  svg .box { fill: #fff; stroke: #000; stroke-width: 1.4; }
+  svg .res { fill: #dcdcdc; stroke: #000; stroke-width: 1.4; }
+  svg .hold { fill: #d4d4d4; stroke: #000; stroke-width: 1.4; }
+  svg .term { stroke-width: 3.2; }
+  svg .ln { stroke: #000; stroke-width: 1.4; fill: none; }
+  svg .dash { stroke-dasharray: 5 3; }
+  .note { border: 0.7pt solid #000; padding: 2mm 3mm; margin: 0 0 3mm; font-size: 9.6pt; page-break-inside: avoid; }
+  /* Cover */
+  .cover { text-align: center; padding-top: 6mm; }
+  .cover .course { font-family: Arial, sans-serif; font-size: 13pt; letter-spacing: 0.04em; }
+  .cover .ass { font-family: Arial, sans-serif; font-size: 12pt; margin-top: 1mm; }
+  .cover h1.title { font-size: 26pt; line-height: 1.2; border: 0; page-break-before: avoid; margin: 16mm 0 4mm; padding: 0; }
+  .cover .sub { font-size: 11.5pt; margin-bottom: 14mm; }
+  .cover table { text-align: left; }
+  .cover .meta { font-family: Arial, sans-serif; font-size: 11pt; margin: 8mm 0 3mm; }
+  .blank { display: inline-block; min-width: 70mm; border-bottom: 0.8pt solid #000; height: 1.1em; }
+</style>
+</head>
+<body>
+
+
+<!-- ============================ COVER ============================ -->
+<div class="cover">
+  <div class="course">CSC-320 Operating Systems</div>
+  <div class="ass">Assignment 3 (Complex Computing Problem)</div>
+  <h1 class="title">Rush Hour: a multithreaded online order processing system</h1>
+  <div class="sub">Design, implementation, test evidence and analysis</div>
+
+  <div class="meta"><strong>Class:</strong> {{class_name}} &nbsp;&nbsp;&nbsp; <strong>Submission date:</strong> 04 Dec 2026</div>
+
+  {{members_table}}
+
+  <div class="meta"><strong>Instructor:</strong> {{instructor}}</div>
+</div>
+
+<!-- ============================ 1 ============================ -->
+<h1>1 Problem and requirements</h1>
+
+<p>A supermarket takes online orders from many customers at once. Each order checks availability, reserves stock, runs a simulated payment and is prepared for dispatch. Customers can cancel before dispatch. At peak hours several customers race for the last unit, payments fail or stall, and only a few orders can be prepared at a time. The program has to run all of this concurrently without overselling, losing orders or blocking unrelated customers.</p>
+
+<p>We split the brief into seven numbered requirements. The rest of the report, the source comments and the tests use the same numbers.</p>
+
+<table>
+<tr><th style="width:11%">ID</th><th style="width:25%">Requirement</th><th>What it means for our design</th></tr>
+<tr><td>R1</td><td>Concurrent orders</td><td>Many orders in flight at once. Every order has a unique ID and one or more (product, quantity) lines.</td></tr>
+<tr><td>R2</td><td>Inventory correctness</td><td>Stock never goes negative. An order proceeds only if every line can be reserved; otherwise it is rejected and holds no partial reservation.</td></tr>
+<tr><td>R3</td><td>Payment and cancellation</td><td>Payments can succeed, fail or be delayed. A failed payment and a cancellation before dispatch each release the reserved stock exactly once. Cancelling after dispatch is rejected. A late payment result never revives a cancelled order.</td></tr>
+<tr><td>R4</td><td>Limited resources</td><td>Only a limited number of orders are prepared at once. We choose the limit (3 packing stations) and justify how the program enforces it.</td></tr>
+<tr><td>R5</td><td>Order tracking</td><td>Each order's current status is visible. Payment, preparation and cancellation running at the same time never produce contradictory outcomes.</td></tr>
+<tr><td>R6</td><td>Responsiveness and progress</td><td>A delayed order never stops unrelated orders. No race conditions, deadlock or indefinite waiting; every simulated operation finishes or times out.</td></tr>
+<tr><td>R7</td><td>Records and shutdown</td><td>Final outcomes are saved to a file. On shutdown the system stops accepting orders and finishes or cancels accepted orders consistently before exiting.</td></tr>
+</table>
+
+<h2>Our abstract model</h2>
+<p>The brief has no obvious solution, so we modelled the system ourselves. An order is a small state machine with eight states. Orders move through three worker stages (reserve, pay, pack), and each stage is a pool of threads reading from a FIFO queue. There are three kinds of shared resource: stock (one lock per product), order state (one lock per order) and packing stations (a counting semaphore). Every design choice below follows from keeping each lock held for a very short time and never waiting while holding one.</p>
+
+<h2>What we deliver</h2>
+<ul>
+<li>A Python package, <code>rushhour</code>, using only the standard library, with a console view and a WebSocket bridge for a separate 3D view.</li>
+<li>Twelve scenarios (T1 to T12) and seven invariants (I1 to I7), each checked by automated tests and by runnable demos that write the evidence logs quoted in section 9.</li>
+<li>This report: diagrams, an explanation of thread management, synchronization, resource allocation and deadlock prevention, and the test analysis.</li>
+</ul>
+
+<!-- ============================ 2 ============================ -->
+<h1>2 Design choices and why</h1>
+
+<h2>The main decisions</h2>
+<p><strong>Threads, not processes.</strong> All workers read and update the same stock and the same order table. With threads this is ordinary shared memory protected by locks, which is exactly the synchronization problem the assignment asks about. Separate processes would need inter-process communication and would hide the problem behind message passing.</p>
+<p><strong>Staged pools, not one thread per order.</strong> A thread per order would create hundreds of threads in the heavy-demand test (500 orders), each with its own stack and scheduling cost, and would put no bound on how many orders are packed at once. Fixed pools keep the thread count constant. They also isolate stages: a stall in payment cannot stop reservation or packing threads (R6).</p>
+<p><strong>FIFO queues between stages.</strong> A queue decouples a fast stage from a slow one, gives natural backpressure and serves orders in arrival order, which prevents starvation.</p>
+<p><strong>One lock per product and one per order, not one global lock.</strong> A global inventory lock is simpler, but every customer would wait for every other one, even when they want unrelated items. The brief rules that out. Per-product locks mean customers who want different products never wait for each other.</p>
+<p><strong>Locks, not lock-free retries.</strong> An optimistic check-then-retry scheme is unsafe under the interpreter's thread switching, because the check and the write are separate steps, and under heavy contention retries can repeat without bound.</p>
+
+<h2>The numbers we chose</h2>
+<p>All values live in one file, <code>rushhour/config.py</code>. Test runs use a fast profile in which only the delays are shorter; the limits and rules are identical.</p>
+
+<table>
+<tr><th style="width:21%">Setting</th><th style="width:13%">Value</th><th>Operating-systems justification</th></tr>
+<tr><td>Products and stock</td><td>8 products, stock 1 to 12</td><td>Several products hold only 1 to 3 units, so customers really do fight over the last unit and rejections and races actually happen.</td></tr>
+<tr><td>Reservation threads</td><td>4</td><td>Reserving takes only a few lock operations and is CPU-bound and very short. Four threads are enough to create real contention on the product locks without wasting threads.</td></tr>
+<tr><td>Payment threads</td><td>8</td><td>A payment thread spends almost all its time waiting for the gateway, not using the CPU. Waiting threads cost little, so the pool can be larger than the number of cores, and one slow payment ties up only one of eight.</td></tr>
+<tr><td>Packing threads</td><td>6</td><td>Deliberately more than the stations (next row), so the limit comes from the semaphore and not from the size of the pool.</td></tr>
+<tr><td>Packing stations (R4)</td><td>3</td><td>Models three staff at three benches. It is small enough that heavy demand always builds a queue, and large enough to show stations working in parallel. Enforced by <code>BoundedSemaphore(3)</code>.</td></tr>
+<tr><td>Payment mix</td><td>75% ok, 15% fail, 10% delayed (2 to 6 s)</td><td>Some delays exceed the timeout, so timeouts get exercised. Normal payments take 0.3 to 1.0 s.</td></tr>
+<tr><td><code>payment_timeout</code></td><td>3 s</td><td>Bounds how long one payment can hold one payment thread. Satisfies "every operation finishes or times out" (R6).</td></tr>
+<tr><td>Preparation</td><td>5 steps, 0.5 to 1.5 s</td><td>Steps give cancellation points: the packer checks the order state between steps, so a cancel stops preparation within one step.</td></tr>
+<tr><td><code>poll_interval</code></td><td>0.2 s</td><td>Every waiting thread wakes at least this often to check the stop flag, so shutdown is never blocked by a thread sleeping on an empty queue.</td></tr>
+<tr><td><code>shutdown_grace</code></td><td>10 s</td><td>Longer than the longest preparation plus a typical queue wait, so paid orders can normally finish before shutdown cancels them.</td></tr>
+<tr><td><code>stall_after</code></td><td>8 s</td><td>If nothing in the whole system changes state for this long while orders are open, the watchdog reports a stall, which is how a deadlock would look.</td></tr>
+<tr><td>Intake queue size, seed</td><td>1000, 42</td><td>The queue is bounded so a flood of orders cannot use unlimited memory (backpressure). The seed is fixed so runs can be repeated for the test evidence.</td></tr>
+</table>
+
+<p><strong>Runtime.</strong> We target Python 3.14 and use only <code>threading</code>, <code>queue</code> and <code>dataclasses</code>, so the core runs on the normal build (with a global interpreter lock, the GIL) and on the free-threaded build <code>3.14t</code>. Section 11 explains why both matter.</p>
+
+<!-- ============================ 3 ============================ -->
+<h1>3 System diagram</h1>
+
+<p>Figure 1 shows the components and how they interact. Rectangles with square corners are thread pools, rounded rectangles are FIFO queues, and grey boxes are shared resources guarded by locks or a semaphore. Solid arrows show the path of an order; double-headed arrows show a worker using a shared resource. The dashed line shows that every stage reads and changes order state through the order table.</p>
+
+<figure>
+<svg viewBox="0 0 700 665" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Component diagram of the Rush Hour core">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#000"/></marker>
+  </defs>
+
+  <!-- clients -->
+  <rect class="box" x="20" y="10" width="200" height="40"/>
+  <text x="120" y="34" text-anchor="middle" class="bd">Customer threads (N)</text>
+  <rect class="box" x="480" y="10" width="190" height="40"/>
+  <text x="575" y="27" text-anchor="middle" class="bd">3D view / CLI</text>
+  <text x="575" y="41" text-anchor="middle" class="sm">separate process, player commands</text>
+
+  <!-- OrderService and bridge -->
+  <rect class="box" x="20" y="85" width="200" height="44"/>
+  <text x="120" y="104" text-anchor="middle" class="bd">OrderService</text>
+  <text x="120" y="119" text-anchor="middle" class="sm">submit, cancel, shutdown</text>
+  <rect class="box" x="480" y="85" width="190" height="44"/>
+  <text x="575" y="104" text-anchor="middle" class="bd">Bridge thread</text>
+  <text x="575" y="119" text-anchor="middle" class="sm">WebSocket, 20 snapshots/s</text>
+  <path class="ln" d="M120 50 V85" marker-end="url(#ah)"/>
+  <path class="ln" d="M575 50 V85" marker-start="url(#ah)" marker-end="url(#ah)"/>
+  <path class="ln" d="M480 107 H222" marker-end="url(#ah)"/>
+  <text x="350" y="101" text-anchor="middle" class="sm">commands</text>
+
+  <!-- intake queue -->
+  <rect class="box" x="20" y="155" width="200" height="32" rx="16"/>
+  <text x="120" y="175" text-anchor="middle">Intake queue (FIFO)</text>
+  <path class="ln" d="M120 129 V155" marker-end="url(#ah)"/>
+
+  <!-- reservation + inventory -->
+  <rect class="box" x="20" y="215" width="200" height="40"/>
+  <text x="120" y="239" text-anchor="middle" class="bd">4 reservation threads</text>
+  <rect class="res" x="260" y="215" width="200" height="40"/>
+  <text x="360" y="232" text-anchor="middle" class="bd">Inventory</text>
+  <text x="360" y="246" text-anchor="middle" class="sm">one lock per product</text>
+  <path class="ln" d="M120 187 V215" marker-end="url(#ah)"/>
+  <path class="ln" d="M222 235 H258" marker-start="url(#ah)" marker-end="url(#ah)"/>
+
+  <!-- payment queue + payment threads + gateway -->
+  <rect class="box" x="20" y="285" width="200" height="32" rx="16"/>
+  <text x="120" y="305" text-anchor="middle">Payment queue (FIFO)</text>
+  <path class="ln" d="M120 255 V285" marker-end="url(#ah)"/>
+  <rect class="box" x="20" y="345" width="200" height="40"/>
+  <text x="120" y="369" text-anchor="middle" class="bd">8 payment threads</text>
+  <rect class="res" x="260" y="345" width="200" height="40"/>
+  <text x="360" y="362" text-anchor="middle" class="bd">Simulated gateway</text>
+  <text x="360" y="376" text-anchor="middle" class="sm">ok, fail or delay (timeout)</text>
+  <path class="ln" d="M120 317 V345" marker-end="url(#ah)"/>
+  <path class="ln" d="M222 365 H258" marker-start="url(#ah)" marker-end="url(#ah)"/>
+
+  <!-- ready queue + packers + stations -->
+  <rect class="box" x="20" y="415" width="200" height="32" rx="16"/>
+  <text x="120" y="435" text-anchor="middle">Ready queue (FIFO)</text>
+  <path class="ln" d="M120 385 V415" marker-end="url(#ah)"/>
+  <rect class="box" x="20" y="475" width="200" height="40"/>
+  <text x="120" y="499" text-anchor="middle" class="bd">6 packing threads</text>
+  <rect class="res" x="260" y="475" width="200" height="40"/>
+  <text x="360" y="492" text-anchor="middle" class="bd">Packing stations</text>
+  <text x="360" y="506" text-anchor="middle" class="sm">BoundedSemaphore(3)</text>
+  <path class="ln" d="M120 447 V475" marker-end="url(#ah)"/>
+  <path class="ln" d="M222 495 H258" marker-start="url(#ah)" marker-end="url(#ah)"/>
+
+  <!-- order table -->
+  <rect class="res" x="500" y="215" width="170" height="300"/>
+  <text x="585" y="300" text-anchor="middle" class="bd">Order table</text>
+  <text x="585" y="316" text-anchor="middle" class="sm">one lock per order</text>
+  <text x="585" y="340" text-anchor="middle" class="sm">state machine:</text>
+  <text x="585" y="353" text-anchor="middle" class="sm">every change goes</text>
+  <text x="585" y="366" text-anchor="middle" class="sm">through one</text>
+  <text x="585" y="379" text-anchor="middle" class="sm">compare-and-set</text>
+  <text x="585" y="392" text-anchor="middle" class="sm">function</text>
+
+  <!-- dashed bus from the pools to the order table -->
+  <path class="ln dash" d="M20 235 H8 M20 365 H8 M20 495 H8 M8 201 V495 M8 201 H585 V213" marker-end="url(#ah)"/>
+  <text x="380" y="196" text-anchor="middle" class="sm">every stage reads and changes order state</text>
+
+  <!-- board, recorder, watchdog -->
+  <rect class="res" x="500" y="545" width="170" height="44"/>
+  <text x="585" y="564" text-anchor="middle" class="bd">Status board</text>
+  <text x="585" y="579" text-anchor="middle" class="sm">event log, Condition</text>
+  <path class="ln" d="M585 515 V545" marker-end="url(#ah)"/>
+  <rect class="box" x="260" y="545" width="200" height="44"/>
+  <text x="360" y="564" text-anchor="middle" class="bd">Recorder</text>
+  <text x="360" y="579" text-anchor="middle" class="sm">outcomes file (JSON, CSV)</text>
+  <path class="ln" d="M500 567 H462" marker-end="url(#ah)"/>
+  <rect class="box" x="500" y="615" width="170" height="36"/>
+  <text x="585" y="637" text-anchor="middle" class="bd">Watchdog thread</text>
+  <path class="ln dash" d="M585 615 V591" marker-end="url(#ah)"/>
+  <text x="592" y="607" class="sm">checks</text>
+  <!-- bridge reads the board -->
+  <path class="ln" d="M670 567 H690 V107 H672" marker-end="url(#ah)"/>
+  <text x="684" y="340" text-anchor="middle" class="sm" transform="rotate(-90 684 340)">snapshots</text>
+
+  <!-- notes -->
+  <rect class="box dash" x="20" y="545" width="200" height="44"/>
+  <text x="120" y="563" text-anchor="middle" class="sm bd">Lock order</text>
+  <text x="120" y="577" text-anchor="middle" class="sm">order &lt; product &lt; board</text>
+  <rect class="box dash" x="20" y="615" width="440" height="36"/>
+  <text x="240" y="631" text-anchor="middle" class="sm">stop_event (threading.Event) is read by every worker.</text>
+  <text x="240" y="644" text-anchor="middle" class="sm">Every queue and semaphore wait has a timeout.</text>
+</svg>
+<div class="caption"><strong>Figure 1.</strong> Components and interactions of the Rush Hour core. Grey: shared resources. Dashed boxes: rules that apply everywhere.</div>
+</figure>
+
+<h2>Order state diagram</h2>
+<p>Figure 2 shows the order lifecycle, taken from the table of allowed moves in <code>rushhour/order.py</code>. Any move not in that table raises an error. Grey states hold reserved stock. A thick border marks a final state; once there, an order never moves again.</p>
+
+<figure>
+<svg viewBox="0 0 710 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Order state diagram">
+  <defs>
+    <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#000"/></marker>
+  </defs>
+  <!-- top row: failure terminals -->
+  <rect class="box term" x="5" y="15" width="96" height="40" rx="8"/>
+  <text x="53" y="39" text-anchor="middle" class="bd">REJECTED</text>
+  <rect class="box term" x="140" y="15" width="130" height="40" rx="8"/>
+  <text x="205" y="39" text-anchor="middle" class="bd">PAYMENT_FAILED</text>
+  <!-- main row -->
+  <rect class="box" x="5" y="120" width="96" height="40" rx="8"/>
+  <text x="53" y="144" text-anchor="middle" class="bd">RECEIVED</text>
+  <rect class="hold" x="157" y="120" width="96" height="40" rx="8"/>
+  <text x="205" y="144" text-anchor="middle" class="bd">RESERVED</text>
+  <rect class="hold" x="309" y="120" width="96" height="40" rx="8"/>
+  <text x="357" y="144" text-anchor="middle" class="bd">PAID</text>
+  <rect class="hold" x="461" y="120" width="96" height="40" rx="8"/>
+  <text x="509" y="144" text-anchor="middle" class="bd">PREPARING</text>
+  <rect class="box term" x="613" y="120" width="92" height="40" rx="8"/>
+  <text x="659" y="144" text-anchor="middle" class="bd">DISPATCHED</text>
+  <!-- bottom: cancelled -->
+  <rect class="box term" x="20" y="235" width="560" height="40" rx="8"/>
+  <text x="300" y="259" text-anchor="middle" class="bd">CANCELLED</text>
+
+  <!-- forward arrows -->
+  <path class="ln" d="M101 140 H155" marker-end="url(#ah2)"/>
+  <text x="129" y="122" text-anchor="middle" class="sm">all lines</text>
+  <text x="129" y="132" text-anchor="middle" class="sm">reserved</text>
+  <path class="ln" d="M253 140 H307" marker-end="url(#ah2)"/>
+  <text x="281" y="122" text-anchor="middle" class="sm">payment</text>
+  <text x="281" y="132" text-anchor="middle" class="sm">ok</text>
+  <path class="ln" d="M405 140 H459" marker-end="url(#ah2)"/>
+  <text x="433" y="122" text-anchor="middle" class="sm">station</text>
+  <text x="433" y="132" text-anchor="middle" class="sm">acquired</text>
+  <path class="ln" d="M557 140 H611" marker-end="url(#ah2)"/>
+  <text x="585" y="122" text-anchor="middle" class="sm">prep</text>
+  <text x="585" y="132" text-anchor="middle" class="sm">done</text>
+
+  <!-- failure arrows -->
+  <path class="ln" d="M53 120 V57" marker-end="url(#ah2)"/>
+  <text x="60" y="92" class="sm">any line short</text>
+  <path class="ln" d="M205 120 V57" marker-end="url(#ah2)"/>
+  <text x="212" y="92" class="sm">fail or timeout</text>
+
+  <!-- cancel arrows -->
+  <path class="ln" d="M53 160 V233" marker-end="url(#ah2)"/>
+  <path class="ln" d="M205 160 V233" marker-end="url(#ah2)"/>
+  <path class="ln" d="M357 160 V233" marker-end="url(#ah2)"/>
+  <path class="ln" d="M509 160 V233" marker-end="url(#ah2)"/>
+  <text x="60" y="202" class="sm">cancel</text>
+  <text x="212" y="202" class="sm">cancel</text>
+  <text x="364" y="202" class="sm">cancel</text>
+  <text x="516" y="202" class="sm">cancel</text>
+</svg>
+<div class="caption"><strong>Figure 2.</strong> Order states and allowed moves. Orders start in RECEIVED. An arrow from a grey state into PAYMENT_FAILED or CANCELLED also releases the reserved stock, once.</div>
+</figure>
+
+<h2>Reading the diagram</h2>
+<ol>
+<li>A customer thread calls <code>submit()</code>. The OrderService gives the order a unique ID, records it as RECEIVED and puts it on the intake queue. The caller does not wait for the rest.</li>
+<li>A reservation thread takes the oldest order and tries to reserve every line in the inventory, all or nothing. It moves the order to RESERVED or REJECTED.</li>
+<li>A payment thread takes the order from the payment queue and asks the simulated gateway. The gateway may succeed, fail or delay. The wait is bounded by the payment timeout.</li>
+<li>A packing thread takes a paid order from the ready queue, acquires one of three stations, prepares the order in steps, dispatches it, and gives the station back.</li>
+<li>Every state change updates the status board and event log. The recorder, the watchdog and the bridge only read the board.</li>
+</ol>
+
+<!-- ============================ 4 ============================ -->
+<h1 class="cont">4 Thread management</h1>
+
+<p>The core runs as one process with a fixed set of long-lived threads plus the customer threads that a scenario creates. Nothing creates a thread per order.</p>
+
+<table>
+<tr><th style="width:22%">Thread</th><th style="width:9%">Count</th><th>Job</th></tr>
+<tr><td>Customer generators</td><td>N</td><td>Producers. Build orders and call <code>submit()</code>; some call <code>cancel()</code> later. The scenario defines how many.</td></tr>
+<tr><td>Reservation workers</td><td>4</td><td>Take an order from the intake queue, reserve all lines or none, move it to RESERVED or REJECTED, and hand RESERVED orders to payment.</td></tr>
+<tr><td>Payment workers</td><td>8</td><td>Run the simulated payment with a hard timeout. The wait can be cut short by a cancellation.</td></tr>
+<tr><td>Packing workers</td><td>6</td><td>Take paid orders, acquire a station, prepare, dispatch, release the station.</td></tr>
+<tr><td>Watchdog</td><td>1</td><td>Reports a stall if open orders exist but nothing has changed for <code>stall_after</code> seconds, and checks the invariants every tick.</td></tr>
+<tr><td>Bridge</td><td>1</td><td>Owns an asyncio loop. Sends board snapshots to the 3D view and turns player commands into OrderService calls.</td></tr>
+</table>
+
+<h2>Thread lifecycle</h2>
+<ul>
+<li><strong>Start.</strong> The service creates and starts each pool when it starts. Every thread gets a readable name (for example <code>payer-1</code>), which appears in the event log and in the evidence.</li>
+<li><strong>Run loop.</strong> A worker repeats: wait for an item on its input queue with a timeout, process it, hand it to the next queue. When the wait times out it loops and re-checks the stop flag.</li>
+<li><strong>Stop.</strong> Shutdown sets one <code>threading.Event</code>. Each worker sees it within one poll interval and returns. No thread is killed from outside.</li>
+<li><strong>Join.</strong> Each thread is joined with a timeout. Any thread still alive after that is reported, never silently left running. Every scenario checks that the list of running workers is empty at the end.</li>
+</ul>
+
+<h2>Why these pool sizes</h2>
+<p>Stages differ in what they wait for. Reservation is CPU work that lasts microseconds, so a few threads suffice. Payment is almost pure waiting, so we use more threads than cores and let the operating system run whichever thread is ready. Packing is limited by stations, so its pool size is chosen to be larger than the limit to show the semaphore doing the limiting (section 6). The heavy-demand test (T9) measures the time spent in each stage, and the numbers in section 9 support these choices.</p>
+
+<h2>Isolation between stages</h2>
+<p>Because each stage has its own pool and queue, a stall in one stage fills that stage's queue but cannot take threads from another stage. A payment that runs for 6 seconds occupies one of eight payment threads for at most the timeout; the reservation and packing threads, and the other seven payment threads, continue. Test T10 measures this directly.</p>
+
+<!-- ============================ 5 ============================ -->
+<h1>5 Synchronization</h1>
+
+<p>Every piece of shared data has exactly one guard, and each guard is held only for a short, bounded piece of work: no input or output, no sleeping and no waiting on another queue or semaphore.</p>
+
+<table>
+<tr><th style="width:30%">Shared data</th><th style="width:25%">Guard</th><th>Held for</th></tr>
+<tr><td>Order table, ID counter, <code>accepting</code> flag</td><td><code>orders_lock</code></td><td>One insert or lookup. Shutdown flips <code>accepting</code> under it.</td></tr>
+<tr><td>Each order's state, reason and history</td><td><code>order.lock</code> (one per order)</td><td>One transition, plus any stock release that goes with it.</td></tr>
+<tr><td>Each product's <code>available</code> and <code>reserved</code></td><td><code>product.lock</code> (one per product)</td><td>The check and the update, with no input or output inside.</td></tr>
+<tr><td>Intake, payment and ready queues</td><td><code>queue.Queue</code> (its own lock and conditions)</td><td><code>put</code> and <code>get</code>.</td></tr>
+<tr><td>Packing stations</td><td><code>BoundedSemaphore(3)</code></td><td>One order's preparation.</td></tr>
+<tr><td>Status board and event log</td><td><code>board_lock</code> with a <code>Condition</code></td><td>Copying a snapshot or appending one event.</td></tr>
+<tr><td>Shutdown flag</td><td><code>threading.Event</code></td><td>Lock-free reads.</td></tr>
+</table>
+
+<h2>Per-order lock and compare-and-set</h2>
+<p>Every state change goes through one function, <code>_set_state()</code>, while the order's own lock is held. Most callers use <code>_change_state(order, allowed_from, new_state)</code>. It does nothing and returns <code>False</code> if the order's current state is not in <code>allowed_from</code>. This is a compare-and-set: two racing events cannot both win, because the second one finds the state already changed.</p>
+
+<p>Example: a payment result arrives at the same moment as a cancel. The payment thread calls <code>_change_state(order, {RESERVED}, PAID)</code> and the cancelling thread calls <code>_change_state(order, {RESERVED, PAID, ...}, CANCELLED)</code>. Whichever takes the order lock first wins. If cancel wins, the payment's compare fails and the result is logged as <code>late_payment_ignored</code>; the order stays CANCELLED. If payment wins, the cancel still succeeds from PAID. In neither case does an order end in two states or pay after being cancelled (R3, R5). Test T5 checks this.</p>
+
+<h2>Releasing stock exactly once</h2>
+<p>RESERVED, PAID and PREPARING hold stock. The only edges from a holding state into PAYMENT_FAILED or CANCELLED release stock, and the release happens inside the same critical section as the transition. Each edge can be taken at most once, so stock is released exactly once. DISPATCHED commits the reservation: the units leave the store, and a cancel on a dispatched order returns <code>CANCEL_REJECTED</code> and changes nothing.</p>
+
+<h2>Per-product locks and all-or-nothing reservation (R2)</h2>
+<pre>reserve_all(order):
+    lines = sorted(order.lines by product name)    # global lock order
+    acquire product.lock for each line, in that order
+    if every line has available >= qty:
+        for each line: available -= qty; reserved += qty
+        ok = True
+    else:
+        ok = False                                 # nothing was changed
+    release locks in reverse order
+    return ok</pre>
+<p>Every check happens before any write, so a rejected order never holds a partial reservation. Stock cannot go negative, because the check and the decrement happen under the same lock. Customers who want different products take different locks and never wait for each other.</p>
+
+<h2>Queues, condition variable and event</h2>
+<ul>
+<li><strong>Thread-safe queues.</strong> <code>queue.Queue</code> does its own locking. It is the only way orders move between stages, so no stage touches another stage's data directly. Workers use <code>get(timeout=poll_interval)</code> in a loop.</li>
+<li><strong>Condition variable.</strong> The status board has <code>changed = Condition(board_lock)</code>. Code that wants to know "is every order final yet?" sleeps on the condition and is woken when something changes. It does not spin in a busy loop.</li>
+<li><strong>Event.</strong> One <code>threading.Event</code> tells all workers to stop. Reading it takes no lock.</li>
+<li><strong>Observers never hold a lock while working.</strong> The bridge and console copy the board under <code>board_lock</code>, release it, then format or send the copy. A slow WebSocket client therefore cannot hold up a worker.</li>
+</ul>
+
+<!-- ============================ 6 ============================ -->
+<h1 class="cont">6 Resource allocation</h1>
+
+<p>The limited resource in the brief (R4) is "only a few orders can be prepared at a time". We model it as three packing stations.</p>
+
+<h2>The mechanism</h2>
+<p>One <code>BoundedSemaphore(3)</code> guards the stations. A packer must acquire it before moving an order to PREPARING and releases it in a <code>finally</code> block, so the station comes back even if preparation is cancelled or raises an error. Acquiring takes one free station and blocks at zero. A <code>BoundedSemaphore</code> raises an error on an extra release, so a double release cannot silently raise the limit.</p>
+
+<h2>Why 6 packers for 3 stations</h2>
+<p>If we started exactly 3 packers, the limit would hold only because the pool is small, and the semaphore would never be tested. With 6 packers, up to 3 are always waiting at the semaphore under load, so the semaphore alone keeps the limit. The heavy-demand test requires the peak PREPARING count to be exactly 3 (invariant I6) and at least one order to have waited for a station, which shows the limit was reached.</p>
+
+<h2>Dispatch before release</h2>
+<p>The order is marked DISPATCHED before the packer gives its station back. If the order were still PREPARING when the station was released, another packer could take the free station and move a fourth order to PREPARING while the first was still counted in that state. Dispatching first means the count of PREPARING orders can never exceed the count of stations held.</p>
+
+<h2>Waiting for a station</h2>
+<p>The packer calls <code>acquire(timeout=...)</code> in a loop. Between attempts it checks whether the order has been cancelled and whether the system is stopping. A cancelled order therefore does not keep a packer waiting for a station it no longer needs, and shutdown does not hang on this wait. The packer holds no lock while it waits.</p>
+
+<h2>Cancelling during preparation</h2>
+<p><code>cancel()</code> moves the order to CANCELLED immediately and releases its stock. The packer checks the order state between preparation steps, stops when it sees CANCELLED, and gives the station back. Test T6 checks that the station is freed and the stock is released once.</p>
+
+<!-- ============================ 7 ============================ -->
+<h1 class="cont">7 Deadlock, starvation and indefinite waiting</h1>
+
+<h2>Deadlock prevention</h2>
+<p>Deadlock needs all four Coffman conditions at once. We keep what we must and break the one that is cheapest to break.</p>
+
+<table>
+<tr><th style="width:20%">Condition</th><th style="width:17%">Status</th><th>How</th></tr>
+<tr><td>Mutual exclusion</td><td>Kept</td><td>Locks must be exclusive to protect stock and order state. This cannot be removed.</td></tr>
+<tr><td>Hold and wait</td><td>Limited</td><td>No thread holds a lock while it waits on a queue, a semaphore, a sleep or the network. A thread holds several locks only inside one short critical section, taking them in order (below).</td></tr>
+<tr><td>No preemption</td><td>Kept</td><td>Locks are not taken away. Every blocking wait has a timeout, so no thread waits forever for a resource.</td></tr>
+<tr><td><strong>Circular wait</strong></td><td><strong>Broken</strong></td><td>One global lock order. A thread only takes a lock ranked above every lock it already holds.</td></tr>
+</table>
+
+<p>The global order is:</p>
+<pre>order.lock  &lt;  product.lock (alphabetical by product name)  &lt;  board_lock
+orders_lock &lt;  board_lock          (orders_lock and order.lock are never held together)</pre>
+
+<p>Two orders for <code>[milk, eggs]</code> and <code>[eggs, milk]</code> both sort their lines and take <code>eggs</code> before <code>milk</code>. They cannot each hold one lock and wait for the other, because that would need one of them to take the locks in the opposite order. Test T8 runs 2,000 opposing pairs in parallel and requires all threads to finish.</p>
+
+<p>The semaphore is taken with no lock held. The packer holds a station but no locks during preparation, and takes the order lock only for the transition at each end. Because it never waits for a lock while holding a station, and never waits for a station while holding a lock, stations and locks cannot form a cycle.</p>
+
+<h2>Starvation</h2>
+<p>The queues are FIFO, and a packer that gets a station takes the oldest paid order. Each stage serves orders in arrival order and its service time has a bound, so no order can be skipped forever. Under heavy demand an order can wait a long time in a queue, but never indefinitely.</p>
+
+<h2>Indefinite waiting</h2>
+<ul>
+<li>Queue reads use <code>get(timeout=0.2)</code> and re-check the stop flag.</li>
+<li>Semaphore waits use <code>acquire(timeout=...)</code> and re-check cancellation and the stop flag.</li>
+<li>A payment wait lasts at most <code>payment_timeout</code>. After that the order fails with the reason "timeout" and the payment thread takes the next order. The gateway is an outside service, so its answer may still arrive later; the compare-and-set drops it (the "late payment" case).</li>
+<li>Thread joins at shutdown have timeouts.</li>
+</ul>
+
+<h2>Watchdog</h2>
+<p>The watchdog is a safety net outside the correctness argument. If orders are open but no order has changed state for <code>stall_after</code> seconds, it reports a stall, which is what a deadlock looks like. It watches whole-system progress rather than one order's age, since an order can legitimately wait long in a queue under load. Invariant I7 requires that it never fires.</p>
+
+<!-- ============================ 8 ============================ -->
+<h1 class="cont">8 Shutdown and records</h1>
+
+<h2>Shutdown sequence (R7)</h2>
+<ol>
+<li>Set <code>accepting = False</code> under the intake lock. From then on <code>submit()</code> returns <code>SHUTDOWN_REJECTED</code>.</li>
+<li>Orders that are not yet paid (RECEIVED or RESERVED) are cancelled with the reason "shutdown", and their stock is released.</li>
+<li>Orders in PAID or PREPARING get a grace period (<code>shutdown_grace</code>, 10 s) to reach DISPATCHED. Any that have not by then are cancelled.</li>
+<li>Set the stop event. Every worker waits on its queue with a timeout, so each sees the flag within one poll interval and returns. Each thread is joined with a timeout and any survivor is reported.</li>
+<li>Check the invariants: <code>reserved == 0</code> for every product, <code>initial == available + dispatched</code> for every product, and every order in a final state.</li>
+<li>Write the records.</li>
+</ol>
+
+<h2>Records</h2>
+<p>The recorder writes an outcomes file, <code>outputs/outcomes-&lt;timestamp&gt;.json</code>, and a CSV with the same rows. Each row has the order ID, its lines, the final state, the reason, and the timestamps of each transition. Test T11 checks that the file lists every accepted order exactly once.</p>
+
+<h2>Order tracking (R5)</h2>
+<p>The status board holds every order's current state and an event log of every transition, with timestamps and the name of the thread that made it. Observers take a copy under the board lock. Because the state machine allows only the moves in Figure 2 and every move is a compare-and-set, an observer can never see a contradictory pair such as PAID and CANCELLED for one order. Invariant I4 checks every order's full history against the allowed moves after each scenario.</p>
+
+<!-- ============================ 9 ============================ -->
+<h1>9 Testing and analysis</h1>
+
+<p>Each scenario is a pytest test and also a runnable demo that writes a log to <code>docs/evidence/</code>. Runs use fixed seeds so they can be repeated. Every scenario also checks the global invariants. The evidence logs use a fast profile (delays 10 to 50 times shorter: for example a 0.3 s payment timeout instead of 3 s); the rules and limits are the same. The logs quoted here were made on this interpreter: {{T9.gil}}.</p>
+
+<h2>Global invariants</h2>
+<table>
+<tr><th style="width:8%">ID</th><th>Invariant</th></tr>
+<tr><td>I1</td><td><code>available &gt;= 0</code> and <code>reserved &gt;= 0</code> for every product, at every observed moment.</td></tr>
+<tr><td>I2</td><td>For each product, <code>initial == available + reserved + dispatched</code> (no unit created or lost).</td></tr>
+<tr><td>I3</td><td>After shutdown, <code>reserved == 0</code> and every order is final.</td></tr>
+<tr><td>I4</td><td>Each order's history is a valid path through the state machine, and only one final state is ever reached.</td></tr>
+<tr><td>I5</td><td>Every release happens exactly once: release events equal the holding orders that ended in PAYMENT_FAILED or CANCELLED.</td></tr>
+<tr><td>I6</td><td>No more than 3 orders are in PREPARING at any moment.</td></tr>
+<tr><td>I7</td><td>The watchdog never reports a stall.</td></tr>
+</table>
+
+<h2>Scenarios</h2>
+<table>
+<tr><th style="width:6%">ID</th><th style="width:15%">Name</th><th style="width:7%">Req.</th><th>What it does and what must hold</th><th style="width:11%">Result</th></tr>
+<tr><td>T1</td><td>Last item race</td><td>R1, R2</td><td>50 customer threads start together on a barrier, each ordering the single unit in stock. Exactly one order may reach RESERVED, 49 are REJECTED, stock never goes negative.</td><td>{{T1.verdict}}</td></tr>
+<tr><td>T2</td><td>All-or-nothing</td><td>R2</td><td>An order for 2 of product A and 5 of B when B has 3. It must be REJECTED, A's stock unchanged and no reserve event for A.</td><td>{{T2.verdict}}</td></tr>
+<tr><td>T3</td><td>Payment failure</td><td>R3</td><td>Payment forced to fail. The order ends PAYMENT_FAILED, stock returns to its earlier value, exactly one release event.</td><td>{{T3.verdict}}</td></tr>
+<tr><td>T4</td><td>Payment timeout</td><td>R3, R6</td><td>A 6 s payment against a timeout. The order fails with the reason "timeout" after about the timeout, and other orders keep dispatching meanwhile.</td><td>{{T4.verdict}}</td></tr>
+<tr><td>T5</td><td>Cancel during payment, late success</td><td>R3, R5</td><td>Cancel while the payment is delayed, then the payment succeeds. The order stays CANCELLED, stock released once, <code>late_payment_ignored</code> logged, never PAID.</td><td>{{T5.verdict}}</td></tr>
+<tr><td>T6</td><td>Cancel during preparation</td><td>R3, R4</td><td>Cancel after prep step 2. The order ends CANCELLED, the station is freed, stock released once.</td><td>{{T6.verdict}}</td></tr>
+<tr><td>T7</td><td>Cancel after dispatch</td><td>R3</td><td>Cancel a DISPATCHED order. The answer is <code>CANCEL_REJECTED</code>; state and stock do not change.</td><td>{{T7.verdict}}</td></tr>
+<tr><td>T8</td><td>Opposing lock order</td><td>R6</td><td>2,000 pairs of orders [X, Y] and [Y, X] in parallel. All threads finish within the join timeout and counts return to their starting values.</td><td>{{T8.verdict}}</td></tr>
+<tr><td>T9</td><td>Heavy demand</td><td>R1, R4, R5, R6</td><td>500 orders from 50 customers with random cancels and the default payment mix. I1 to I7 hold; the highest PREPARING count is 3 and at least one order waited for a station. Records throughput and p95 time per stage.</td><td>{{T9.verdict}}</td></tr>
+<tr><td>T10</td><td>Slow order isolation</td><td>R6</td><td>One order with a 6 s payment plus 50 normal orders. The normal orders' p95 time to dispatch stays within 1.5 times a run without the slow order, plus 0.05 s.</td><td>{{T10.verdict}}</td></tr>
+<tr><td>T11</td><td>Shutdown under load</td><td>R7</td><td>Shut down partway through a heavy run. New submits get <code>SHUTDOWN_REJECTED</code>, I3 holds, the outcomes file lists every accepted order once, all threads are joined.</td><td>{{T11.verdict}}</td></tr>
+<tr><td>T12</td><td>Race demonstration (locks off)</td><td>Analysis</td><td>The T1 setup with product locks turned off and a 1 ms sleep between check and write. Overselling must be seen. Shows why the locks are needed.</td><td>{{T12.verdict}} (overselling seen, as intended)</td></tr>
+</table>
+
+<p>The brief asks for evidence of four things. Competing orders for the last item: T1 and T12. Payment failure: T3 and T4. Cancellation during processing: T5, T6 and T7. Heavy demand: T9, T10 and T11. The boxes below quote the check lines, metrics and verdict line of the evidence logs for the main scenarios. They are copied automatically from <code>docs/evidence/&lt;ID&gt;.log</code> when the report is built.</p>
+
+<h2>Evidence</h2>
+
+<div class="evtitle">T1: last item race (docs/evidence/T1.log)</div>
+<!-- EVIDENCE:T1 -->
+
+<div class="evtitle">T3: payment failure (docs/evidence/T3.log)</div>
+<!-- EVIDENCE:T3 -->
+
+<div class="evtitle">T5: cancel during payment, then late success (docs/evidence/T5.log)</div>
+<!-- EVIDENCE:T5 -->
+
+<div class="evtitle">T6: cancel during preparation (docs/evidence/T6.log)</div>
+<!-- EVIDENCE:T6 -->
+
+<div class="evtitle">T9: heavy demand (docs/evidence/T9.log)</div>
+<!-- EVIDENCE:T9 -->
+
+<div class="evtitle">T11: shutdown under load (docs/evidence/T11.log)</div>
+<!-- EVIDENCE:T11 -->
+
+<div class="evtitle">T12: the same race with the locks turned off (docs/evidence/T12.log)</div>
+<!-- EVIDENCE:T12 -->
+
+<h2>Analysis</h2>
+
+<h3>T1 against T12: why the locks are needed</h3>
+<p>In T1, 50 threads race for one unit and exactly {{T1.ever_reserved}} order is reserved while {{T1.rejected}} are rejected. In T12 we run the same setup with the product locks turned off. <strong>We also added a 1 ms sleep between the stock check and the stock write</strong>, which widens the race window so the existing bug shows on every run instead of only sometimes. In this run {{T12.orders_that_got_the_unit}} orders got the one unit and stock fell to {{T12.lowest_available}}, breaking invariant I1 (overselling). With the locks, the check and the write happen under one lock, so no second thread can check between them. T12 needs an explicit flag and never runs in the normal suite.</p>
+
+<h3>T9: where the time goes</h3>
+<p>T9 sends 500 orders from 50 customers. In this run {{T9.dispatched}} were dispatched, {{T9.cancelled}} cancelled, {{T9.payment_failed}} had a failed payment and {{T9.rejected}} were rejected. Most rejections are expected: stock is low on purpose, so once a product sells out later orders for it are rejected. The p95 time per stage is:</p>
+<table>
+<tr><th>Stage</th><th style="width:18%">p95 time</th><th>What it shows</th></tr>
+<tr><td>RECEIVED to RESERVED</td><td>{{T9.p95_received_to_reserved_s}} s</td><td>Reservation takes well under a millisecond, even with 500 orders in flight.</td></tr>
+<tr><td>RESERVED to PAID</td><td>{{T9.p95_reserved_to_paid_s}} s</td><td>Payment time plus waiting for one of 8 payment threads.</td></tr>
+<tr><td>PAID to PREPARING</td><td>{{T9.p95_paid_to_preparing_s}} s</td><td>Waiting for one of 3 stations.</td></tr>
+<tr><td>PREPARING to DISPATCHED</td><td>{{T9.p95_preparing_to_dispatched_s}} s</td><td>The preparation itself, which is short in the fast profile.</td></tr>
+</table>
+<p>Payment and station waits dominate. Reservation, the only stage that takes product locks, is about three orders of magnitude cheaper, so the per-product locks are not a bottleneck; the gateway and the stations are the real limited resources. The run took {{T9.seconds}} s ({{T9.throughput_orders_per_second}} orders per second). The highest PREPARING count was {{T9.max_preparing}}, never above the number of stations, and I1 to I7 all held.</p>
+
+<h3>T10: a slow payment does not slow others</h3>
+<p>One order has a 6 s payment next to 50 normal orders. The p95 time from receipt to dispatch of the normal orders was {{T10.with_slow_p95_receive_to_dispatch_s}} s with the slow order, against {{T10.baseline_p95_receive_to_dispatch_s}} s in an otherwise identical run without it (limit {{T10.allowed_limit_s}} s), within noise of each other. The slow payment held one payment thread for at most the timeout while the other seven and every reservation and packing thread carried on, which is the isolation separate stage pools give (R6).</p>
+
+<h3>T11: shutdown under load</h3>
+<p>Shutdown started while customers were still submitting. In this run {{T11.accepted_orders}} orders were accepted and {{T11.shutdown_rejected_submits}} later submits were answered <code>SHUTDOWN_REJECTED</code>. Every accepted order reached a final state ({{T11.final_states}}), the outcomes file listed each accepted order once, and all threads joined. The cancelled orders include those that were not yet paid when shutdown began, which is what step 2 of the shutdown sequence specifies.</p>
+
+<h3>What the tests cannot show</h3>
+<p>Passing tests show only that the failures we can provoke do not occur, not that no race exists. The correctness claim rests on the lock order and compare-and-set argued in sections 5 and 7; the tests check that the code follows them. Seeds are fixed but thread scheduling is not, so timings and race winners differ between runs, and the checks accept any legal outcome and fail any illegal one.</p>
+
+<!-- ============================ 10 ============================ -->
+<h1 class="cont">10 How to run</h1>
+
+<p>The commands below are run from the project folder. They use <code>uv</code> as the Python package and environment manager.</p>
+
+<table>
+<tr><th style="width:35%">Task</th><th>Command</th></tr>
+<tr><td>Install</td><td><code>uv sync</code></td></tr>
+<tr><td>Console demo (fast speeds)</td><td><code>uv run python -m rushhour.cli --fast</code></td></tr>
+<tr><td>Console demo (real-time speeds)</td><td><code>uv run python -m rushhour.cli</code></td></tr>
+<tr><td>Run the test suite</td><td><code>uv run ruff check rushhour tests</code> then <code>uv run pytest -q</code> (about 12 s)</td></tr>
+<tr><td>Run one scenario test</td><td><code>uv run pytest -q -k t5</code></td></tr>
+<tr><td>Regenerate all evidence logs</td><td><code>uv run python -m rushhour.scenarios all --evidence-dir docs/evidence</code></td></tr>
+<tr><td>Run the no-locks demonstration</td><td><code>uv run python -m rushhour.scenarios t12 --evidence-dir docs/evidence</code></td></tr>
+<tr><td>WebSocket bridge for the 3D view</td><td><code>uv run python -m rushhour.serve</code> (listens on ws://127.0.0.1:8765)</td></tr>
+<tr><td>Build this report as a PDF</td><td><code>uv run python scripts/build_report.py</code></td></tr>
+<tr><td>Free-threaded build (no GIL)</td><td><code>uv python install 3.14t</code>, then prefix any command with <code>PYTHONPATH=. UV_PROJECT_ENVIRONMENT=.venv-ft uv run --python 3.14t</code></td></tr>
+</table>
+
+<p>The scenario names are <code>t1</code> to <code>t12</code>. The unsafe scenario T12 runs only when named explicitly, and its pytest version only when the environment variable <code>RUSHHOUR_UNSAFE=1</code> is set.</p>
+
+<!-- ============================ 11 ============================ -->
+<h1 class="cont">11 Honest limitations</h1>
+
+<ul>
+<li><strong>Payments are simulated.</strong> The gateway is a function that sleeps and returns ok, fail or delay. A real gateway has retries, idempotency keys and duplicate charges, which we do not model. Our guarantee is about our own state: a late or repeated answer cannot change an order that has already moved on.</li>
+<li><strong>The GIL.</strong> On the normal build Python threads take turns, so the four reservation threads do not run in parallel. Correctness is unaffected (the locks are needed either way, and most threads are waiting), but throughput numbers measure waiting more than parallel speed-up. On the free-threaded build (3.14t) threads run in parallel and races show more easily, so passing there is stronger evidence. The suite passes on both builds; we did not benchmark them against each other.</li>
+<li><strong>Fast profile in the evidence.</strong> The logs use delays 10 to 50 times shorter than the real-time settings so the whole suite runs in seconds. The logic is the same, but absolute times in section 9 are not real-time figures.</li>
+<li><strong>One process, no crash recovery.</strong> Outcomes are written during an orderly shutdown. If the process is killed, orders in flight are lost, because we do not write a journal. A real shop would need a database and a write-ahead log.</li>
+<li><strong>Timing checks have slack.</strong> The T10 isolation check allows 1.5 times the baseline plus 0.05 s, because thread scheduling is noisy. A much tighter bound would fail by chance on a busy machine.</li>
+<li><strong>The 3D view is separate.</strong> It is a different process that reads snapshots over a WebSocket and sends commands. It never decides an outcome. The graded core, the tests and the evidence do not depend on it.</li>
+<li><strong>Fairness is first-come, first-served per stage,</strong> not priority-based. We did not model priority customers or priority inversion.</li>
+</ul>
+
+<!-- ============================ APPENDIX ============================ -->
+<h1 class="cont">Appendix: source files</h1>
+
+<table>
+<tr><th style="width:36%">File</th><th>What it contains</th></tr>
+<tr><td><code>rushhour/order.py</code></td><td>The order record, the eight states and the table of allowed moves.</td></tr>
+<tr><td><code>rushhour/inventory.py</code></td><td>Stock per product, one lock each, and the all-or-nothing reservation and release.</td></tr>
+<tr><td><code>rushhour/board.py</code></td><td>The status board, the event log and the condition variable observers wait on.</td></tr>
+<tr><td><code>rushhour/service.py</code></td><td>OrderService: submit, cancel, the worker pools, the packing semaphore, the watchdog and shutdown.</td></tr>
+<tr><td><code>rushhour/config.py</code></td><td>Every chosen number, with the reason for it, and the fast profile used by tests.</td></tr>
+<tr><td><code>rushhour/payment.py</code></td><td>The simulated payment gateway: success, failure and delay.</td></tr>
+<tr><td><code>rushhour/recorder.py</code></td><td>Writes the final outcomes to JSON and CSV.</td></tr>
+<tr><td><code>rushhour/customers.py</code></td><td>Customer threads that generate orders and cancels for the scenarios.</td></tr>
+<tr><td><code>rushhour/scenarios.py</code></td><td>Scenarios T1 to T12 as runnable demos that write the evidence logs.</td></tr>
+<tr><td><code>rushhour/cli.py</code></td><td>Console status view and demo.</td></tr>
+<tr><td><code>rushhour/serve.py</code></td><td>WebSocket bridge for the 3D view.</td></tr>
+<tr><td><code>tests/test_scenarios.py</code></td><td>Pytest versions of T1 to T11 (T12 only with <code>RUSHHOUR_UNSAFE=1</code>).</td></tr>
+<tr><td><code>tests/test_rules.py</code></td><td>Small unit tests for the rules of OrderService, with no timing involved.</td></tr>
+<tr><td><code>tests/test_bridge.py</code></td><td>Tests for the WebSocket bridge.</td></tr>
+<tr><td><code>scripts/build_report.py</code></td><td>Builds this report as an A4 PDF with headless Chrome.</td></tr>
+<tr><td><code>docs/</code></td><td>Brief, architecture, test plan, protocol and the evidence logs quoted above.</td></tr>
+</table>
+
+</body>
+</html>

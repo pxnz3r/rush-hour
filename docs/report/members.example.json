@@ -1,0 +1,9 @@
+{
+  "class_name": "BS(CS)",
+  "instructor": "Instructor name",
+  "members": [
+    {"name": "Member 1", "roll": "00-000000-001", "section": "A", "department": "Computer Science"},
+    {"name": "Member 2", "roll": "00-000000-002", "section": "A", "department": "Computer Science"},
+    {"name": "Member 3", "roll": "00-000000-003", "section": "A", "department": "Computer Science"}
+  ]
+}
