@@ -1,0 +1,7 @@
+// Minimal Vite config: the page lives in this folder, nothing special needed.
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  server: { host: '127.0.0.1', port: 5173, strictPort: true },
+  build: { target: 'es2022', chunkSizeWarningLimit: 1000 },
+});
