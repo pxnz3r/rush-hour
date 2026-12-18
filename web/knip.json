@@ -1,0 +1,6 @@
+{
+  // Node CLI recorder invoked directly (`node scripts/record.mjs ...`) to capture replay fixtures.
+  "entry": ["scripts/record.mjs"],
+  // Ported from sloemo01/diorama (MIT, see LICENSE-diorama-kit.txt); keep its full kit API intact.
+  "ignore": ["src/looks/diorama/kit/**"]
+}
