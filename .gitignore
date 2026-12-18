@@ -4,6 +4,7 @@
 .DS_Store
 Thumbs.db
 *.log
+!docs/evidence/*.log
 .claude/settings.local.json
 CLAUDE.local.md
 __pycache__/
@@ -16,3 +17,23 @@ venv/
 dist/
 *.egg-info/
 .ipynb_checkpoints/
+
+# project
+outputs/
+node_modules/
+web/dist/
+.venv-ft/
+
+# local visual iteration, reference frames and soak outputs (contain local paths)
+cook/
+
+# report outputs and personal details (member names, roll numbers, compiled files stay local)
+docs/report/members.json
+docs/report/build/
+docs/report/report.pdf
+docs/report/report.docx
+submission/
+
+# scratch and backups
+*.tmp
+*.bak
